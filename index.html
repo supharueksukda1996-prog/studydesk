@@ -392,8 +392,91 @@ a{color:inherit}
 .achcard .hdel{flex:none;border:none;background:none;color:var(--ink-3);font-size:.95rem;opacity:.5}
 
 /* ===== workout · ออกกำลังกาย ===== */
+/* ===== workout v2 — โปรแกรมเด่น · คลังท่าเรียบ · ตัวเลือกท่าพร้อมวิธีทำ ===== */
+/* การ์ดโปรแกรมฝึก */
+.rtgrid{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+.rtcard{display:block;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);box-shadow:var(--shadow);padding:15px 16px;position:relative;overflow:hidden;color:var(--ink)}
+.rtcard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--ac,var(--teal))}
+.rtcard:active{transform:scale(.995)}
+.rtcard .rh{display:flex;align-items:center;gap:10px}
+.rtcard .rn{flex:1;min-width:0;font-size:1.06rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rtcard .rc{flex:none;font-family:"IBM Plex Mono",monospace;font-size:.8rem;font-weight:700;color:var(--ink-2);
+  background:var(--surface-2);border:1px solid var(--line);border-radius:20px;padding:4px 11px;font-variant-numeric:tabular-nums}
+.rtcard.done .rc{background:var(--green-soft);color:var(--green);border-color:transparent}
+.rtcard .rbar{height:7px;border-radius:5px;background:var(--surface-2);margin-top:12px;overflow:hidden}
+.rtcard .rbar i{display:block;height:100%;border-radius:5px;background:var(--ac,var(--teal));transition:width .35s}
+.rtcard .rex{font-size:.77rem;color:var(--ink-3);margin-top:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rtadd{width:100%;padding:15px;border-radius:var(--radius);border:1.5px dashed var(--line-2);background:none;
+  color:var(--ink-3);font-weight:600;font-size:.9rem}
+/* ปุ่มหลักของหน้า */
+.bigadd{width:100%;padding:15px;border-radius:var(--radius-sm);border:none;background:var(--ink);color:var(--surface);
+  font-size:1rem;font-weight:700;box-shadow:var(--shadow);margin:12px 0 10px}
+.bigadd:active{transform:scale(.99)}
+/* คลังท่าแบบเรียบ — แตะทั้งแถวเพื่อเปิดรายละเอียด */
+.exlist{display:flex;flex-direction:column;gap:7px;margin-top:4px}
+.exmin{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:12px 13px;border-radius:var(--radius-sm);
+  background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);color:var(--ink)}
+.exmin .dot{width:9px;height:9px;border-radius:50%;flex:none}
+.exmin .nm{flex:1;min-width:0;font-size:.93rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exmin .mt{flex:none;font-size:.72rem;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.exmin .ch{flex:none;color:var(--ink-3);font-size:1rem;opacity:.45}
+.exfind input{width:100%;padding:12px 14px;border-radius:var(--radius-sm);border:1px solid var(--line-2);
+  background:var(--surface);color:var(--ink);font-size:.92rem;margin-bottom:10px}
+.dupcard{display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:var(--radius-sm);
+  background:var(--gold-soft);border:1px solid var(--gold);margin-bottom:9px;font-size:.8rem;color:var(--gold-ink)}
+:root[data-theme="dark"] .dupcard,:root:not([data-theme="light"]) .dupcard{color:var(--ink)}
+.dupcard .dt{flex:1;min-width:0}
+.dupcard button{flex:none;border:none;background:var(--gold-ink);color:#fff;font-size:.74rem;font-weight:700;
+  padding:8px 12px;border-radius:9px}
+:root[data-theme="dark"] .dupcard button,:root:not([data-theme="light"]) .dupcard button{background:var(--gold);color:#25190a}
+/* ตัวเลือกท่า (picker) */
+.pickq{position:sticky;top:-2px;background:var(--surface);padding:2px 0 6px;z-index:3}
+.pickq input{margin:0}
+.pickcats{display:flex;gap:6px;overflow-x:auto;padding:8px 0 10px;scrollbar-width:none;
+  position:sticky;top:52px;background:var(--surface);z-index:2}
+.pickcats::-webkit-scrollbar{display:none}
+.pickcats button{flex:none;padding:7px 13px;border-radius:20px;border:1px solid var(--line-2);background:var(--surface-2);
+  color:var(--ink-2);font-size:.8rem;font-weight:600;white-space:nowrap}
+.pickcats button.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.picklist{display:flex;flex-direction:column;gap:7px}
+.pickhd{font-size:.67rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--ink-3);margin:10px 2px 0}
+.pickrow{display:flex;align-items:flex-start;gap:10px;padding:12px 13px;border-radius:12px;background:var(--surface-2);
+  border:1px solid var(--line);text-align:left;width:100%;color:var(--ink)}
+.pickrow.mine{background:var(--surface);border-color:var(--line-2);box-shadow:var(--shadow)}
+.pickrow .pb{flex:1;min-width:0;text-align:left;background:none;border:none;padding:0;color:inherit}
+.pickrow .pn{font-size:.95rem;font-weight:600;display:flex;align-items:center;gap:7px;flex-wrap:wrap;line-height:1.3}
+.pickrow .pn em{font-style:normal;font-size:.73rem;color:var(--ink-3);font-weight:400}
+.pickrow .pm{font-size:.73rem;color:var(--ink-3);margin-top:4px}
+.pickrow .tagmine{font-size:.62rem;font-weight:700;background:var(--teal-soft);color:var(--teal);padding:2px 8px;border-radius:20px}
+.pickrow .info{flex:none;border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);
+  width:34px;height:34px;border-radius:10px;font-size:.88rem}
+.pickrow .info.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.howbox{font-size:.82rem;color:var(--ink-2);line-height:1.55;background:var(--surface);border:1px solid var(--line);
+  border-radius:11px;padding:10px 12px;margin:2px 0 4px}
+.howbox b{font-weight:600;color:var(--ink)}
+.howbox .tp{display:block;margin-top:6px;color:var(--ink-3);font-size:.78rem}
+/* ประวัติย้อนหลังในหน้ากรอกค่า */
+.loghist{background:var(--surface-2);border:1px solid var(--line);border-radius:13px;padding:12px 13px;margin-bottom:13px}
+.loghist .lhh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:.7rem;
+  font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3)}
+.loghist .lhh b{font-family:"IBM Plex Mono",monospace;font-size:.84rem;color:var(--gold-ink);text-transform:none;letter-spacing:0}
+:root[data-theme="dark"] .loghist .lhh b,:root:not([data-theme="light"]) .loghist .lhh b{color:var(--gold)}
+.lhrow{display:flex;align-items:center;gap:9px;font-size:.8rem;margin-top:8px}
+.lhrow .d{flex:none;width:58px;color:var(--ink-3);font-size:.73rem}
+.lhrow .s{flex:1;min-width:0;font-family:"IBM Plex Mono",monospace;color:var(--ink-2);font-size:.78rem;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lhrow .dl{flex:none;font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:.76rem;font-variant-numeric:tabular-nums}
+.lhrow .dl.up{color:var(--green)}.lhrow .dl.dn{color:var(--rose)}.lhrow .dl.fl{color:var(--ink-3)}
+.lchart.mini{margin-top:6px}
+/* หน้ารายละเอียดท่า */
+.exstat{display:flex;gap:8px;margin:2px 0 12px}
+.exstat div{flex:1;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:11px 8px;text-align:center}
+.exstat b{display:block;font-family:"IBM Plex Mono",monospace;font-size:1.15rem;font-weight:600;color:var(--ink);line-height:1.1}
+.exstat span{display:block;font-size:.65rem;color:var(--ink-3);margin-top:5px;font-weight:600}
 /* sheet ขนาดใหญ่ — ใช้ตอนอยู่ยิม ตัวอักษรชัด ปุ่มกดง่าย */
 .sheet.big{min-height:76vh;display:flex;flex-direction:column}
+.sheet.big>*{flex:none}
 .sheet.big h3{font-size:1.4rem;margin-bottom:12px}
 .sheet.big .hintline{font-size:.86rem;margin-bottom:14px}
 .sheet.big .photobtn{padding:15px;font-size:.98rem;border-radius:13px}
@@ -818,6 +901,11 @@ body.lb-editing .nav{display:none}
 
     <!-- WORKOUT -->
     <section class="view" id="v-workout">
+      <div class="lb" data-block="wroutine" data-core="0">
+        <div class="eyebrow">โปรแกรมฝึก · Programs</div>
+        <div class="rtgrid" id="wRtGrid"></div>
+        <div class="chips" id="wRtPreset" style="margin-top:10px"></div>
+      </div>
       <div class="lb" data-block="wlog" data-core="1">
         <div class="daybar">
           <div class="nav2">
@@ -828,17 +916,9 @@ body.lb-editing .nav{display:none}
           <button class="today-btn" id="wToday">วันนี้</button>
           <button class="viewtog" id="wCfg" aria-label="ตั้งค่าการออกกำลังกาย" title="ตั้งค่า">⚙</button>
         </div>
-        <div class="addrow">
-          <input id="wQuick" placeholder="พิมพ์ชื่อท่า เช่น เบนช์เพรส…" maxlength="40" autocomplete="off">
-          <button class="iadd" id="wAdd" aria-label="บันทึกท่านี้">+</button>
-        </div>
+        <button class="bigadd" id="wAdd">＋ บันทึกท่าออกกำลังกาย</button>
         <div class="chips" id="wSuggest"></div>
         <div class="wlist" id="wDayList"></div>
-      </div>
-      <div class="lb" data-block="wroutine" data-core="0">
-        <div class="eyebrow">โปรแกรมฝึก · Routines <button class="linkbtn" id="wRtNew">＋ โปรแกรมใหม่</button></div>
-        <div class="chips" id="wRtChips"></div>
-        <div class="chips" id="wRtPreset" style="margin-top:8px"></div>
       </div>
       <div class="lb" data-block="wstats" data-core="0">
         <div class="eyebrow">สรุป 7 วันล่าสุด</div>
@@ -863,10 +943,11 @@ body.lb-editing .nav{display:none}
         </div>
       </div>
       <div class="lb" data-block="wex" data-core="0">
-        <div class="eyebrow">คลังท่า · Exercises <button class="linkbtn" id="wExNew">＋ ท่าใหม่</button></div>
+        <div class="eyebrow">คลังท่า · Exercises <button class="linkbtn" id="wExNew">＋ เพิ่มท่า</button></div>
+        <div class="exfind" id="wExFind" hidden><input id="wExQ" placeholder="ค้นหาท่าในคลัง…" autocomplete="off"></div>
+        <div id="wExDup"></div>
         <div class="chips" id="wExFilter" style="margin-bottom:10px"></div>
-        <div class="wlist" id="wExList"></div>
-        <div class="chips" id="wStarter" style="margin-top:10px"></div>
+        <div class="exlist" id="wExList"></div>
       </div>
       <div class="lb" data-block="wbody" data-core="0">
         <div class="dashcard">
@@ -1039,12 +1120,17 @@ const LB_DEFS={
     {id:"balance",nm:"รายรับ-รายจ่าย",ic:"💰",core:1},{id:"dashboard",nm:"แดชบอร์ด",ic:"📊"},
     {id:"trend",nm:"กราฟรายวัน",ic:"📈"},{id:"categories",nm:"ตามหมวด",ic:"🏷️"},
     {id:"transactions",nm:"รายการล่าสุด",ic:"🧾"}],
-  workout:[{id:"wlog",nm:"บันทึกรายวัน",ic:"📝",core:1},{id:"wroutine",nm:"โปรแกรมฝึก",ic:"🗂️"},
+  workout:[{id:"wroutine",nm:"โปรแกรมฝึก",ic:"🗂️"},{id:"wlog",nm:"บันทึกรายวัน",ic:"📝",core:1},
     {id:"wstats",nm:"สรุป 7 วัน",ic:"📊"},
     {id:"wprogress",nm:"กราฟความก้าวหน้า",ic:"📈"},{id:"wvolume",nm:"ปริมาณต่อสัปดาห์",ic:"🗓️"},
     {id:"wex",nm:"คลังท่า",ic:"🏋️"},{id:"wbody",nm:"น้ำหนักตัว",ic:"⚖️"}]
 };
 const LB_CONT={today:"#v-today",focus:"#v-focus .focuswrap",habits:"#v-habits",money:"#v-money",workout:"#v-workout"};
+/* จัดลำดับบล็อกหน้า Workout ใหม่ครั้งเดียวตามดีไซน์ใหม่ (ย้ายเองทีหลังได้ ค่าซ่อน/แสดงเดิมคงไว้) */
+if(!store.get("sd_mig_wlay")){const all=store.get("sd_layout",{})||{};
+  if(all.workout){const vis={};all.workout.forEach(x=>{vis[x.id]=x.vis!==false});
+    all.workout=LB_DEFS.workout.map(b=>({id:b.id,vis:vis[b.id]!==false}));store.set("sd_layout",all)}
+  store.set("sd_mig_wlay",1)}
 const lbDef=(view,id)=>LB_DEFS[view].find(b=>b.id===id)||{};
 /* merge saved layout with defs so blocks added in future updates auto-appear (never lose data) */
 function lbLayout(view){const def=LB_DEFS[view],saved=(store.get("sd_layout",{})||{})[view];
@@ -2057,14 +2143,6 @@ const EX_KINDS={
   cardio:{nm:"คาร์ดิโอ",sub:"เวลา + ระยะทาง",ic:"🏃"}};
 const EX_COLORS=["#C4453B","#3F6FD6","#2E8B57","#E0863C","#B65FC0","#12897E","#D9A521","#5B4FC0"];
 const MUSCLES=["อก","หลัง","ขา","ไหล่","แขน","แกนกลาง","คาร์ดิโอ","อื่นๆ"];
-const EX_STARTER=[{n:"เบนช์เพรส",k:"strength",m:"อก"},{n:"สควอท",k:"strength",m:"ขา"},
-  {n:"เดดลิฟต์",k:"strength",m:"หลัง"},{n:"โอเวอร์เฮดเพรส",k:"strength",m:"ไหล่"},
-  {n:"บาร์เบลโรว์",k:"strength",m:"หลัง"},{n:"แลทพูลดาวน์",k:"strength",m:"หลัง"},
-  {n:"ดัมเบลเคิร์ล",k:"strength",m:"แขน"},{n:"วิดพื้น",k:"reps",m:"อก"},
-  {n:"ดึงข้อ",k:"reps",m:"หลัง"},{n:"แพลงก์",k:"time",m:"แกนกลาง"},
-  {n:"วิ่ง",k:"cardio",m:"คาร์ดิโอ"},{n:"ปั่นจักรยาน",k:"cardio",m:"คาร์ดิโอ"},{n:"ว่ายน้ำ",k:"cardio",m:"คาร์ดิโอ"},
-  {n:"ดิพ",k:"reps",m:"อก"},{n:"ไตรเซ็ปเพรสดาวน์",k:"strength",m:"แขน"},{n:"ลันจ์",k:"strength",m:"ขา"},
-  {n:"เลกเพรส",k:"strength",m:"ขา"},{n:"ฮิปทรัสต์",k:"strength",m:"ขา"},{n:"ซิทอัพ",k:"reps",m:"แกนกลาง"}];
 let exercises=store.get("sd_exercises",[]),wlogs=store.get("sd_wlogs",[]),wbody=store.get("sd_wbody",[]);
 let routines=store.get("sd_wroutines",[]);
 let wUnit=store.get("sd_w_unit","kg"),wHabitLink=store.get("sd_w_habit","");
@@ -2134,9 +2212,9 @@ function exSeries(exId,mid,days){const ex=exOf(exId),m=wMetric(ex.kind,mid);
   return Object.keys(by).sort().map(d=>({d:d,v:m.f(by[d])}))}
 
 /* กราฟเส้น — ใช้ viewBox คงที่ ปรับขนาดตามการ์ดได้โดยไม่เพี้ยน */
-function lineChart(pts,unit){
+function lineChart(pts,unit,compact){
   if(!pts.length)return `<div class="empty" style="padding:24px">ยังไม่มีข้อมูลในช่วงนี้</div>`;
-  const W=320,H=170,L=38,R=10,T=14,B=24;
+  const W=320,H=compact?116:170,L=compact?34:38,R=10,T=compact?10:14,B=compact?17:24;
   const vs=pts.map(p=>p.v),lo=Math.min(...vs),hi=Math.max(...vs);
   let mn,mx;
   if(hi===lo){const pad=Math.abs(hi)*.12||1;mn=lo-pad;mx=hi+pad}
@@ -2150,10 +2228,10 @@ function lineChart(pts,unit){
   const line=pts.map((p,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(p.v).toFixed(1)).join(" ");
   const area=`${line} L ${X(n-1).toFixed(1)} ${H-B} L ${X(0).toFixed(1)} ${H-B} Z`;
   const dots=n<=45?pts.map((p,i)=>{const top=p.v>=hi;
-    return `<circle class="pt${top?" hi":""}" cx="${X(i).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="${top?3.6:2.8}"><title>${esc(dfmtShort(p.d))} · ${esc(n1(p.v))} ${esc(unit||"")}</title></circle>`}).join(""):"";
+    return `<circle class="pt${top?" hi":""}" cx="${X(i).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="${compact?(top?3:2.2):(top?3.6:2.8)}"><title>${esc(dfmtShort(p.d))} · ${esc(n1(p.v))} ${esc(unit||"")}</title></circle>`}).join(""):"";
   const xl=`<text class="xl" x="${L}" y="${H-6}">${esc(dfmtShort(pts[0].d))}</text>`+
     (n>1?`<text class="xl" x="${W-R}" y="${H-6}" text-anchor="end">${esc(dfmtShort(pts[n-1].d))}</text>`:"");
-  return `<div class="lchart"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img"
+  return `<div class="lchart${compact?" mini":""}"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img"
     aria-label="กราฟความก้าวหน้า ${esc(unit||"")}">${grid}${yl}<path class="ar" d="${area}"/><path class="ln" d="${line}"/>${dots}${xl}</svg></div>`}
 
 function renderWorkout(){renderWDay();renderRoutines();renderWStats();renderWProgress();renderWVolume();renderWEx();renderWBody()}
@@ -2162,17 +2240,18 @@ function renderWDayLabel(){const diff=Math.round((new Date(wDay+"T00:00")-new Da
     new Date(wDay+"T00:00").toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"});
   $("#wLabel").textContent=t+" ▾"}
 function renderWDay(){renderWDayLabel();
+  /* ชิป = ท่าที่เพิ่งทำ แตะครั้งเดียวบันทึกซ้ำ (ท่าที่ยังไม่เคยทำอยู่ในปุ่มเลือกท่าแทน) */
   const sg=$("#wSuggest");sg.innerHTML="";
-  exercises.slice().sort((a,b)=>(lastLog(b.id)?lastLog(b.id).date:"").localeCompare(lastLog(a.id)?lastLog(a.id).date:""))
-    .slice(0,8).forEach(e=>{const b=document.createElement("button");b.className="chip";
-      b.innerHTML=`<span class="cd" style="background:${e.color}"></span>${esc(e.name)}`;
-      b.onclick=()=>logSheet(null,e.id);sg.appendChild(b)});
-  const nb=document.createElement("button");nb.className="chip add";nb.textContent="＋ ท่าใหม่";
-  nb.onclick=()=>exerciseModal(null,"",ex=>logSheet(null,ex.id));sg.appendChild(nb);
+  const recent=exercises.filter(e=>lastLog(e.id))
+    .sort((a,b)=>lastLog(b.id).date.localeCompare(lastLog(a.id).date)).slice(0,6);
+  sg.hidden=!recent.length;
+  recent.forEach(e=>{const b=document.createElement("button");b.className="chip";
+    b.innerHTML=`<span class="cd" style="background:${e.color}"></span>${esc(e.name)}`;
+    b.onclick=()=>logSheet(null,e.id);sg.appendChild(b)});
   const box=$("#wDayList");box.innerHTML="";
   const list=wlogs.filter(l=>l.date===wDay);
   if(!list.length){box.innerHTML=`<div class="empty"><div class="big">🏋️</div>${wDay===todayKey()?
-    "วันนี้ยังไม่ได้บันทึก — พิมพ์ชื่อท่าด้านบน หรือแตะท่าที่เคยทำได้เลย":"ไม่มีบันทึกของวันนี้"}</div>`;return}
+    "วันนี้ยังไม่ได้บันทึก — กดปุ่มด้านบนเพื่อเลือกท่า หรือเริ่มจากโปรแกรมฝึก":"ไม่มีบันทึกของวันนี้"}</div>`;return}
   list.forEach(l=>{const ex=exOf(l.exId),el=document.createElement("div");el.className="wcard";
     el.style.setProperty("--ac",ex.color||"#8A93A6");
     el.innerHTML=`<div class="wh"><span class="wnm" role="button">${esc(ex.name)} ✎</span>
@@ -2300,41 +2379,35 @@ function renderWExFilter(){const box=$("#wExFilter");if(!box)return;box.innerHTM
   routines.forEach(r=>mk(r.id,r.name,exercises.filter(e=>exInRt(e,r.id)).length));
   const none=exercises.filter(exNoRt).length;
   if(none)mk("__none","ยังไม่อยู่ในโปรแกรม",none)}
+let wExQ="";
 function renderWEx(){const list=$("#wExList");if(!list)return;list.innerHTML="";
-  renderWExFilter();
-  const shown=exercises.filter(e=>!wExFilter||(wExFilter==="__none"?exNoRt(e):exInRt(e,wExFilter)));
-  if(!exercises.length)list.innerHTML=`<div class="empty"><div class="big">🏋️</div>
-    ยังไม่มีท่าออกกำลังกาย — แตะท่ายอดนิยมด้านล่าง หรือ ＋ ท่าใหม่ เพื่อตั้งชื่อเอง</div>`;
-  else if(!shown.length)list.innerHTML=`<div class="empty"><div class="big">🗂️</div>
-    ${wExFilter==="__none"?"ทุกท่าอยู่ในโปรแกรมแล้ว 🎉":"โปรแกรมนี้ยังไม่มีท่า — กด ＋ ท่าใหม่ หรือแก้ท่าที่มีอยู่แล้วให้เข้าโปรแกรมนี้"}</div>`;
-  shown.forEach(e=>{const row=document.createElement("div");row.className="exrow";row.dataset.id=e.id;
-    const l=lastLog(e.id),cnt=exLogs(e.id).length;
-    const rn=routines.filter(r=>(r.exIds||[]).includes(e.id)).map(r=>r.name).join(" · ");
-    const sub=[exKind(e.kind).nm,e.mus||"",rn?"🗂️ "+rn:"",l?"ล่าสุด "+dfmtShort(l.date):"ยังไม่มีบันทึก",cnt?cnt+" ครั้ง":""].filter(Boolean).join(" · ");
-    row.innerHTML=`<button class="grip" aria-label="ลากเพื่อเรียงลำดับ">⠿</button>
-      <span class="dot" style="background:${e.color}"></span>
-      <span class="nm" role="button">${esc(e.name)} ✎<small>${esc(sub)}</small></span>
-      <button class="act lg" aria-label="บันทึกท่านี้">＋</button>
-      <button class="act rm" aria-label="ลบท่า">✕</button>`;
-    row.querySelector(".lg").onclick=()=>logSheet(null,e.id);
-    row.querySelector(".nm").onclick=()=>exerciseModal(e);
-    row.querySelector(".rm").onclick=()=>deleteExercise(e);
-    list.appendChild(row)});
-  /* ตอนกรองอยู่ จะเรียงเฉพาะท่าที่เห็น โดยสลับเข้าไปในช่องเดิม ท่าที่ถูกซ่อนจึงไม่หายและไม่ขยับ */
-  makeSortable(list,".exrow",".grip",ids=>{const map={};exercises.forEach(e=>map[e.id]=e);
-    const ordered=ids.map(id=>map[id]).filter(Boolean),slots=[];
-    exercises.forEach((e,i)=>{if(ids.includes(e.id))slots.push(i)});
-    const out=exercises.slice();slots.forEach((slot,k)=>{if(ordered[k])out[slot]=ordered[k]});
-    exercises=out;saveExercises()});
-  const sg=$("#wStarter");sg.innerHTML="";
-  const left=EX_STARTER.filter(s=>!exercises.some(e=>e.name===s.n));
-  sg.hidden=!left.length;
-  left.slice(0,10).forEach(s=>{const b=document.createElement("button");b.className="chip add";b.textContent="＋ "+s.n;
-    b.onclick=()=>{const ex={id:uid(),name:s.n,kind:s.k,mus:s.m,color:EX_COLORS[exercises.length%EX_COLORS.length],note:""};
-      exercises.push(ex);
-      /* กรองโปรแกรมไหนอยู่ ท่าที่เพิ่มก็เข้าโปรแกรมนั้นเลย */
-      const r=routines.find(x=>x.id===wExFilter);if(r){r.exIds=(r.exIds||[]).concat([ex.id]);saveRoutines()}
-      saveExercises();renderWorkout();toast("เพิ่ม "+s.n+" แล้ว ✓"+(r?" · เข้าโปรแกรม "+r.name:""))};sg.appendChild(b)})}
+  renderWExFilter();renderDupHint();
+  const find=$("#wExFind");if(find)find.hidden=exercises.length<8;
+  const q=wExQ.trim();
+  let shown=exercises.filter(e=>!wExFilter||(wExFilter==="__none"?exNoRt(e):exInRt(e,wExFilter)));
+  if(q)shown=shown.map(e=>({e:e,s:matchScore(q,exFields(e))})).filter(x=>x.s>0)
+    .sort((a,b)=>b.s-a.s).map(x=>x.e);
+  else shown=shown.slice().sort((a,b)=>{const la=lastLog(a.id),lb=lastLog(b.id);
+    if(la&&lb)return lb.date.localeCompare(la.date);
+    if(la)return -1;if(lb)return 1;return a.name.localeCompare(b.name,"th")});
+  if(!exercises.length){list.innerHTML=`<div class="empty"><div class="big">🏋️</div>
+    ยังไม่มีท่าในคลัง — กด ＋ เพิ่มท่า แล้วเลือกจากคลังแนะนำ (มีวิธีทำให้ด้วย) หรือตั้งชื่อเอง</div>`;return}
+  if(!shown.length){list.innerHTML=`<div class="empty" style="padding:20px">ไม่เจอท่าที่ค้นหา</div>`;return}
+  shown.forEach(e=>{const l=lastLog(e.id),b=document.createElement("button");b.className="exmin";
+    b.innerHTML=`<span class="dot" style="background:${e.color}"></span>
+      <span class="nm">${esc(e.name)}</span>
+      <span class="mt">${l?esc(dfmtShort(l.date)):"ยังไม่เคยทำ"}</span><span class="ch">›</span>`;
+    b.onclick=()=>exSheet(e);list.appendChild(b)})}
+/* ชื่อคล้ายกันมาก = มักเป็นท่าเดียวกันที่พิมพ์คนละแบบ ทำให้สถิติแยกกันโดยไม่ตั้งใจ */
+function renderDupHint(){const box=$("#wExDup");if(!box)return;box.innerHTML="";
+  let pair=null;
+  for(let i=0;i<exercises.length&&!pair;i++)for(let j=i+1;j<exercises.length;j++)
+    if(simName(exercises[i].name,exercises[j].name)>=.8){pair=[exercises[i],exercises[j]];break}
+  if(!pair)return;
+  const d=document.createElement("div");d.className="dupcard";
+  d.innerHTML=`<span class="dt">“${esc(pair[0].name)}” กับ “${esc(pair[1].name)}” อาจเป็นท่าเดียวกัน — รวมให้สถิติต่อกันไหม?</span><button>รวม</button>`;
+  d.querySelector("button").onclick=()=>mergeExercise(pair[1]);
+  box.appendChild(d)}
 function deleteExercise(e){const n=exLogs(e.id).length;
   confirmSheet(`ลบท่า "${e.name}"?`+(n?` บันทึก ${n} ครั้งของท่านี้จะถูกลบไปด้วย`:""),()=>{
     exercises=exercises.filter(x=>x.id!==e.id);wlogs=wlogs.filter(l=>l.exId!==e.id);
@@ -2385,17 +2458,33 @@ function exerciseModal(e,preName,after,preKind,preRt){const edit=!!e,cur=e||{};
   if(!edit)$("#exName").focus();
   $("#mCancel").onclick=closeSheet;
   if(edit)$("#exDel").onclick=()=>{closeSheet();deleteExercise(e)};
-  $("#mSave").onclick=()=>{const nm=$("#exName").value.trim();
-    if(!nm){$("#exName").focus();toast("ใส่ชื่อท่าก่อนนะครับ");return}
-    const mus=$("#exMus").value,note=$("#exNote").value.trim();
-    let saved;
-    if(edit){const it=exercises.find(x=>x.id===e.id);if(it){it.name=nm;it.kind=kind;it.mus=mus;it.color=color;it.note=note;saved=it}}
-    else{saved={id:uid(),name:nm,kind:kind,mus:mus,color:color,note:note};exercises.push(saved)}
+  const commit=(nm,mus,note)=>{let saved;
+    if(edit){const it=exercises.find(x=>x.id===e.id);
+      if(it){it.name=nm;it.kind=kind;it.mus=mus;it.color=color;it.note=note;saved=it}}
+    else{saved={id:uid(),name:nm,kind:kind,mus:mus,color:color,note:note};
+      const c=catOfName(nm);if(c){saved.eq=c.eq;saved.how=c.how}
+      exercises.push(saved)}
     if(saved){routines.forEach(r=>{const has=(r.exIds||[]).includes(saved.id),want=rts.includes(r.id);
       if(want&&!has)r.exIds=(r.exIds||[]).concat([saved.id]);
       else if(!want&&has)r.exIds=r.exIds.filter(id=>id!==saved.id)});saveRoutines()}
     saveExercises();closeSheet();renderWorkout();toast(edit?"บันทึกแล้ว ✓":"เพิ่มท่าแล้ว ✓");
-    if(after&&saved)after(saved)}}
+    if(after&&saved)after(saved)};
+  const doSave=()=>{const nm=$("#exName").value.trim();
+    if(!nm){$("#exName").focus();toast("ใส่ชื่อท่าก่อนนะครับ");return}
+    const mus=$("#exMus").value,note=$("#exNote").value.trim();
+    /* กันท่าซ้ำตั้งแต่ต้นทาง — ท่าเดียวกันควรมีรายการเดียว สถิติจะได้ต่อกัน */
+    if(!edit){const sim=exercises.map(x=>({x:x,s:simName(nm,x.name)})).sort((a,b)=>b.s-a.s)[0];
+      if(sim&&sim.s>=.8){closeSheet();
+        openSheet(`<h3>ท่านี้อาจซ้ำ</h3>
+          <div class="hintline">ในคลังมี “<b>${esc(sim.x.name)}</b>” อยู่แล้ว ถ้าเป็นท่าเดียวกันให้ใช้ท่าเดิม สถิติจะได้ต่อกันเป็นเส้นเดียว</div>
+          <button class="photobtn" id="duUse">ใช้ “${esc(sim.x.name)}” ที่มีอยู่</button>
+          <button class="photobtn" id="duNew">สร้าง “${esc(nm)}” เป็นท่าใหม่แยกกัน</button>
+          <div class="row2"><button class="cancel" id="mCancel">ยกเลิก</button></div>`);
+        $("#duUse").onclick=()=>{closeSheet();if(after)after(sim.x);else exSheet(sim.x)};
+        $("#duNew").onclick=()=>commit(nm,mus,note);
+        $("#mCancel").onclick=closeSheet;return}}
+    commit(nm,mus,note)};
+  $("#mSave").onclick=doSave}
 
 const blankSet=kind=>kind==="reps"?{r:""}:kind==="time"?{sec:""}:kind==="cardio"?{min:"",km:""}:{w:"",r:""};
 function setInputs(kind,s){const v=x=>(x===undefined||x===null||x==="")?"":x;
@@ -2431,6 +2520,7 @@ function logSheet(log,exIdPre){
   if(!sets.length)sets=[blankSet(kind)];
   openSheet(`<h3>${esc(ex.name)}</h3>
     <div class="hintline">${exKind(kind).ic} ${exKind(kind).nm} · ${exKind(kind).sub}${ex.note?" · "+esc(ex.note):""}</div>
+    ${logHistHTML(exId,editing?log.id:"")}
     ${prev&&(prev.sets||[]).length?`<button class="photobtn" id="wlRepeat">↺ ทำซ้ำครั้งล่าสุด (${esc(dfmtShort(prev.date))} · ${esc(prev.sets.map(s=>setPlain(kind,s)).join(", "))})</button>`:""}
     <label class="fl">วันที่</label><input type="date" id="wlDate" value="${editing?esc(log.date):esc(wDay)}">
     <label class="fl">เซ็ต</label><div id="wlSets"></div>
@@ -2440,7 +2530,7 @@ function logSheet(log,exIdPre){
       <span class="rt" id="wlRest"></span></div>
     <label class="fl">โน้ต (ไม่บังคับ)</label>
     <input id="wlNote" maxlength="80" placeholder="เช่น ฟอร์มดี, ไหล่ตึง" value="${editing?esc(log.note||""):""}">
-    <button class="photobtn" id="wlEditEx">⚙ แก้ไขท่านี้ (ชื่อ · ชนิด · สี)</button>
+    <button class="photobtn" id="wlEditEx">📋 ดูรายละเอียด/กราฟของท่านี้</button>
     ${editing?`<button class="photobtn" id="wlDel" style="color:var(--rose);border-color:var(--rose)">🗑 ลบบันทึกนี้</button>`:""}
     <div class="row2"><button class="cancel" id="mCancel">ยกเลิก</button><button class="save" id="mSave">บันทึก</button></div>`,"big");
   const draw=()=>{const box=$("#wlSets");box.innerHTML="";
@@ -2455,7 +2545,7 @@ function logSheet(log,exIdPre){
     const ins=$$("#wlSets input");if(ins.length)ins[ins.length-1].focus()};
   const rp=$("#wlRepeat");if(rp)rp.onclick=()=>{sets=prev.sets.map(s=>Object.assign({},s));draw();toast("ลอกจากครั้งล่าสุดแล้ว")};
   $$("#sheet .restrow button").forEach(b=>b.onclick=()=>startRest(+b.dataset.s));
-  $("#wlEditEx").onclick=()=>{closeSheet();exerciseModal(exercises.find(x=>x.id===exId))};
+  $("#wlEditEx").onclick=()=>{const e2=exercises.find(x=>x.id===exId);closeSheet();if(e2)exSheet(e2)};
   const dl=$("#wlDel");if(dl)dl.onclick=()=>{closeSheet();
     confirmSheet(`ลบบันทึก "${ex.name}" ของวันที่ ${dfmtShort(log.date)}?`,()=>{
       wlogs=wlogs.filter(x=>x.id!==log.id);saveWlogs();renderWorkout();toast("ลบแล้ว")})};
@@ -2473,13 +2563,6 @@ function logSheet(log,exIdPre){
     closeSheet();renderWorkout();
     toast(isPR(saved)?"🏆 สถิติใหม่! บันทึกแล้ว":"บันทึกแล้ว ✓")}}
 
-function quickAddWorkout(){const inp=$("#wQuick"),name=inp.value.trim();
-  if(!name){inp.focus();toast("พิมพ์ชื่อท่าก่อนนะครับ");return}
-  inp.value="";inp.blur();
-  const found=exercises.find(e=>e.name.toLowerCase()===name.toLowerCase());
-  if(found){logSheet(null,found.id);return}
-  const guess=EX_STARTER.find(s=>s.n===name);
-  exerciseModal(null,name,ex=>logSheet(null,ex.id),guess&&guess.k)}
 function workoutSettings(){openSheet(`<h3>ตั้งค่าการออกกำลังกาย</h3>
   <div class="togrow"><span>แสดงแท็บนี้ในแอป<small>ปิดแล้วข้อมูลยังอยู่ครบ · เปิดกลับที่ 👤 → แถบล่าง</small></span>
     <label class="switch"><input type="checkbox" id="wsOn" checked aria-label="เปิดหรือปิดแท็บออกกำลังกาย"><i></i></label></div>
@@ -2520,6 +2603,310 @@ function renderWBody(){const chart=$("#wBodyChart"),listEl=$("#wBodyList");if(!c
     row.querySelector(".rm").onclick=()=>{wbody=wbody.filter(x=>x.id!==b.id);saveWbody();renderWBody()};
     listEl.appendChild(row)})}
 
+
+/* ---- คลังท่ามาตรฐาน + วิธีทำคร่าว ๆ (ใช้ในตัวเลือกท่า) ----
+   [ชื่อไทย, ชื่อ/คำค้นอังกฤษ, ชนิด, กลุ่มกล้ามเนื้อ, อุปกรณ์, วิธีทำ, เคล็ดลับ] */
+const EX_CAT=[
+["เบนช์เพรส","bench press,bench,บาร์เบลอก,เบนช์","strength","อก","บาร์เบล",
+ "นอนหงายบนม้า จับบาร์กว้างกว่าไหล่เล็กน้อย ลดบาร์ลงแตะกลางอกเบา ๆ แล้วดันขึ้นจนแขนเกือบตึง","หนีบสะบักไว้ตลอด เท้ายันพื้นมั่นคง อย่าเด้งบาร์กับอก"],
+["อินไคลน์เบนช์เพรส","incline bench press,incline press,อกบน","strength","อก","บาร์เบล",
+ "ตั้งม้าเอียง 30–45° ดันบาร์จากอกส่วนบนขึ้นตรง ๆ จนแขนเกือบตึง","เอียงมากเกินไปจะกลายเป็นท่าไหล่ 30° กำลังดี"],
+["ดัมเบลเพรส","dumbbell press,db press,ดัมเบลอก","strength","อก","ดัมเบล",
+ "นอนหงายถือดัมเบลสองข้างระดับอก ดันขึ้นให้ดัมเบลเข้าใกล้กันด้านบน ลงช้าจนรู้สึกอกยืด","ช่วงการเคลื่อนไหวกว้างกว่าบาร์เบล เหมาะกับการเก็บรายละเอียดอก"],
+["ดัมเบลฟลาย","dumbbell fly,fly,เปิดอก","strength","อก","ดัมเบล",
+ "นอนหงาย กางแขนออกเป็นวงกว้างโดยงอศอกเล็กน้อยค้างไว้ แล้วหุบเข้าหากันเหนืออก","ใช้น้ำหนักเบากว่าท่าดัน เน้นรู้สึกที่อก ไม่ใช่ไหล่"],
+["เคเบิลครอสโอเวอร์","cable crossover,cable fly","strength","อก","เคเบิล",
+ "ยืนกลางเครื่อง ดึงมือทั้งสองมาไขว้หน้าลำตัว บีบอกค้างไว้ 1 วินาทีแล้วค่อยปล่อยกลับ","โน้มตัวไปหน้าเล็กน้อยเพื่อให้อกทำงานเต็มที่"],
+["วิดพื้น","push up,pushup,push-up","reps","อก","บอดี้เวท",
+ "มือกว้างกว่าไหล่เล็กน้อย ลำตัวตรงเป็นเส้นเดียวตั้งแต่หัวถึงส้นเท้า ลดตัวจนอกเกือบแตะพื้นแล้วดันขึ้น","เกร็งท้องและก้นไว้ อย่าให้สะโพกตก"],
+["ดิพ","dips,dip,ดิปส์","reps","อก","บอดี้เวท",
+ "จับบาร์คู่ ยกตัวลอย ลดตัวลงจนศอกงอ 90° แล้วดันขึ้น","โน้มตัวไปหน้าเน้นอก ตั้งลำตัวตรงเน้นไตรเซ็ป"],
+["เดดลิฟต์","deadlift,dl","strength","หลัง","บาร์เบล",
+ "ยืนให้บาร์อยู่กลางเท้า ดันสะโพกไปด้านหลัง จับบาร์ หลังตรง แล้วยืนขึ้นโดยให้บาร์ชิดหน้าแข้งตลอด","หลังต้องไม่โก่ง เริ่มจากน้ำหนักเบาจนฟอร์มนิ่งก่อน"],
+["บาร์เบลโรว์","barbell row,bent over row,โรว์","strength","หลัง","บาร์เบล",
+ "โน้มตัวประมาณ 45° หลังตรง ดึงบาร์เข้าหาท้องน้อย แล้วบีบสะบักค้างไว้ก่อนปล่อยลง","อย่าใช้แรงเหวี่ยงจากหลังล่าง"],
+["ดัมเบลโรว์","dumbbell row,one arm row","strength","หลัง","ดัมเบล",
+ "วางเข่าและมือข้างหนึ่งบนม้า ดึงดัมเบลขึ้นมาข้างลำตัวจนศอกเลยหลัง","คิดว่าดึงด้วยศอก ไม่ใช่ด้วยมือ"],
+["แลทพูลดาวน์","lat pulldown,pulldown","strength","หลัง","เครื่อง",
+ "นั่งล็อกต้นขา ดึงบาร์ลงมาที่อกส่วนบน อกผายขึ้นรับบาร์ แล้วปล่อยขึ้นช้า ๆ","อย่าเอนตัวไปหลังมาก ใช้หลังดึงไม่ใช่แขน"],
+["ซีทเต็ดโรว์","seated row,cable row","strength","หลัง","เครื่อง",
+ "นั่งหลังตรง ดึงด้ามจับเข้าหาท้อง ศอกแนบลำตัว บีบสะบักท้ายจังหวะ","อย่าโยกลำตัวไปมา"],
+["ดึงข้อ","pull up,pullup,pull-up","reps","หลัง","บอดี้เวท",
+ "จับบาร์คว่ำมือกว้างกว่าไหล่ ดึงตัวขึ้นจนคางพ้นบาร์ แล้วลงช้า ๆ จนแขนเกือบตึง","ถ้ายังไม่ไหว ใช้ยางยืดช่วยหรือเริ่มจากจังหวะลงช้า"],
+["ชินอัพ","chin up,chinup","reps","หลัง","บอดี้เวท",
+ "จับบาร์หงายมือกว้างเท่าไหล่ ดึงตัวขึ้นจนคางพ้นบาร์","ไบเซ็ปช่วยมากกว่าท่าดึงข้อ ทำได้ง่ายกว่าเล็กน้อย"],
+["เฟซพูล","face pull,ไหล่หลัง","strength","หลัง","เคเบิล",
+ "ตั้งเชือกระดับหน้า ดึงเข้าหาใบหน้าโดยให้ศอกสูงกว่ามือ กางออกท้ายจังหวะ","ท่าช่วยแก้ไหล่ห่อ ใช้น้ำหนักเบา ๆ ทำ 15–20 ครั้ง"],
+["สควอท","squat,back squat,สควอต","strength","ขา","บาร์เบล",
+ "วางบาร์บนหลังส่วนบน ย่อตัวลงโดยดันสะโพกไปหลังจนต้นขาขนานพื้นหรือต่ำกว่า แล้วดันขึ้น","เข่าไปทางเดียวกับปลายเท้า ส้นเท้าติดพื้นตลอด"],
+["ฟรอนต์สควอท","front squat","strength","ขา","บาร์เบล",
+ "วางบาร์พาดหน้าไหล่ ศอกยกสูง ย่อลงโดยให้ลำตัวตั้งตรงกว่าสควอทหลัง","เน้นต้นขาหน้าและแกนกลางมากกว่าสควอทหลัง"],
+["โกเบลตสควอท","goblet squat","strength","ขา","ดัมเบล",
+ "ถือดัมเบลไว้หน้าอกด้วยสองมือ ย่อลงตรง ๆ จนข้อศอกอยู่ด้านในเข่า","ท่าเริ่มต้นที่ดีสำหรับฝึกฟอร์มสควอท"],
+["เลกเพรส","leg press","strength","ขา","เครื่อง",
+ "วางเท้ากลางแผ่นกว้างเท่าสะโพก ดันจนขาเกือบตึง แล้วลดลงจนเข่างอ 90°","อย่าล็อกเข่าสุดและอย่าปล่อยให้หลังล่างลอยจากเบาะ"],
+["ลันจ์","lunge,walking lunge","strength","ขา","ดัมเบล",
+ "ก้าวขาไปข้างหน้า ย่อลงจนเข่าหลังเกือบแตะพื้น แล้วดันตัวกลับ สลับข้าง","ลำตัวตั้งตรง น้ำหนักลงที่ส้นเท้าหน้า"],
+["บัลแกเรียนสควอท","bulgarian split squat,split squat","strength","ขา","ดัมเบล",
+ "วางหลังเท้าข้างหนึ่งบนม้า ย่อขาหน้าลงจนต้นขาขนานพื้น แล้วดันขึ้น","ท่าหนักกว่าที่คิด เริ่มด้วยน้ำหนักตัวก่อน"],
+["โรมาเนียนเดดลิฟต์","romanian deadlift,rdl,หลังต้นขา","strength","ขา","บาร์เบล",
+ "ยืนถือบาร์ เข่างอเล็กน้อยค้างไว้ ดันสะโพกไปหลังจนรู้สึกตึงหลังต้นขา แล้วยืดสะโพกกลับขึ้น","บาร์เลียดขาตลอด หลังตรงเสมอ"],
+["เลกเอ็กซ์เทนชัน","leg extension","strength","ขา","เครื่อง",
+ "นั่งบนเครื่อง เหยียดเข่าจนขาตึง บีบต้นขาหน้าค้าง 1 วินาที แล้วลงช้า","อย่ากระชากน้ำหนัก เน้นควบคุม"],
+["เลกเคิร์ล","leg curl,hamstring curl","strength","ขา","เครื่อง",
+ "งอเข่าดึงส้นเท้าเข้าหาก้นจนสุด แล้วปล่อยกลับอย่างควบคุม","เน้นจังหวะปล่อยช้ากว่าจังหวะงอ"],
+["ฮิปทรัสต์","hip thrust,glute bridge,ก้น","strength","ขา","บาร์เบล",
+ "พิงสะบักกับม้า วางบาร์บนสะโพก ดันสะโพกขึ้นจนลำตัวขนานพื้น บีบก้นค้าง 1 วินาที","เก็บคางเข้า อย่าแอ่นหลังแทนการบีบก้น"],
+["คาล์ฟเรส","calf raise,น่อง","strength","ขา","บอดี้เวท",
+ "ยืนเขย่งส้นเท้าให้สูงที่สุด ค้าง 1 วินาที แล้วลดลงช้าจนรู้สึกน่องยืด","ทำจำนวนครั้งเยอะหน่อย 15–25 ครั้ง"],
+["โอเวอร์เฮดเพรส","overhead press,ohp,military press","strength","ไหล่","บาร์เบล",
+ "ยืนตรง ถือบาร์ระดับไหล่ ดันขึ้นเหนือศีรษะจนแขนตึง แล้วลดลงช้า ๆ","เกร็งท้องและก้นกันหลังแอ่น ศีรษะหลบบาร์เล็กน้อย"],
+["ดัมเบลโชลเดอร์เพรส","dumbbell shoulder press,shoulder press","strength","ไหล่","ดัมเบล",
+ "นั่งหลังพิง ถือดัมเบลระดับหู ดันขึ้นเหนือศีรษะจนเกือบตึง","ข้อมือตรงเสมอ อย่าปล่อยให้ดัมเบลพับข้อมือ"],
+["ไซด์แลทเทอรัลเรส","lateral raise,side raise,กางไหล่","strength","ไหล่","ดัมเบล",
+ "กางแขนออกด้านข้างจนขนานพื้น ศอกงอเล็กน้อย แล้วลดลงช้า","น้ำหนักเบาแต่ควบคุม อย่าเหวี่ยงด้วยลำตัว"],
+["ฟรอนต์เรส","front raise","strength","ไหล่","ดัมเบล",
+ "ยกแขนขึ้นด้านหน้าจนขนานพื้น แล้วลดลงช้า","สลับทีละข้างได้ เกร็งท้องกันการแอ่นหลัง"],
+["รีเวิร์สฟลาย","reverse fly,rear delt fly","strength","ไหล่","ดัมเบล",
+ "โน้มตัวไปหน้า กางแขนออกด้านข้าง บีบสะบักท้ายจังหวะ","เน้นไหล่หลัง ใช้น้ำหนักเบา"],
+["ชรัก","shrug,ยักไหล่","strength","ไหล่","ดัมเบล",
+ "ถือดัมเบลข้างลำตัว ยักไหล่ขึ้นตรง ๆ ค้าง 1 วินาที แล้วลดลง","ไม่ต้องหมุนไหล่เป็นวงกลม"],
+["ดัมเบลเคิร์ล","dumbbell curl,bicep curl,ไบเซ็ป","strength","แขน","ดัมเบล",
+ "ศอกแนบลำตัว งอข้อศอกยกดัมเบลขึ้นจนสุด บีบไบเซ็ป แล้วลงช้า","อย่าเหวี่ยงตัวหรือขยับศอกไปหน้า"],
+["บาร์เบลเคิร์ล","barbell curl,ez curl","strength","แขน","บาร์เบล",
+ "จับบาร์หงายมือกว้างเท่าไหล่ ยกขึ้นจนสุดโดยศอกอยู่กับที่ แล้วลดลงช้า","ถ้าข้อมือเจ็บ ใช้บาร์หยัก (EZ bar)"],
+["แฮมเมอร์เคิร์ล","hammer curl","strength","แขน","ดัมเบล",
+ "จับดัมเบลแนวตั้งเหมือนถือค้อน งอขึ้นจนสุดแล้วลงช้า","เน้นแขนท่อนปลายและไบเซ็ปด้านนอก"],
+["ไตรเซ็ปเพรสดาวน์","triceps pushdown,pushdown,ไตรเซ็ป","strength","แขน","เคเบิล",
+ "ยืนหน้าเครื่อง ศอกแนบลำตัว กดด้ามลงจนแขนตึง บีบไตรเซ็ปค้าง 1 วินาที","ศอกต้องอยู่กับที่ อย่าให้กางออก"],
+["สกัลครัชเชอร์","skull crusher,lying triceps extension","strength","แขน","บาร์เบล",
+ "นอนหงาย ถือบาร์เหนืออก งอศอกลดบาร์ลงใกล้หน้าผาก แล้วเหยียดขึ้น","ต้นแขนตั้งนิ่ง เคลื่อนไหวเฉพาะข้อศอก"],
+["ไตรเซ็ปดิพเก้าอี้","bench dips,chair dips","reps","แขน","บอดี้เวท",
+ "มือยันขอบม้าไว้ด้านหลัง ย่อตัวลงจนศอกงอ 90° แล้วดันขึ้น","เก็บไหล่ไม่ให้ห่อขึ้นมาชิดหู"],
+["แพลงก์","plank","time","แกนกลาง","บอดี้เวท",
+ "ยันศอกใต้ไหล่ ลำตัวตรงเป็นเส้นเดียว เกร็งท้องและก้นค้างไว้","สะโพกไม่ตกและไม่โด่ง หายใจปกติ"],
+["ไซด์แพลงก์","side plank","time","แกนกลาง","บอดี้เวท",
+ "ตะแคงตัวยันศอก ยกสะโพกขึ้นจนลำตัวเป็นเส้นตรง ค้างไว้","ทำทั้งสองข้างเท่า ๆ กัน"],
+["ซิทอัพ","sit up,situp","reps","แกนกลาง","บอดี้เวท",
+ "นอนหงายงอเข่า ม้วนตัวขึ้นช้า ๆ จนหลังพ้นพื้น แล้วลงช้า","อย่าดึงคอ ให้ท้องเป็นตัวออกแรง"],
+["ครันช์","crunch","reps","แกนกลาง","บอดี้เวท",
+ "นอนหงายงอเข่า ยกเฉพาะสะบักพ้นพื้น บีบหน้าท้องค้าง 1 วินาที","ช่วงสั้น ๆ แต่เน้นบีบให้รู้สึก"],
+["เลกเรส","leg raise,hanging leg raise","reps","แกนกลาง","บอดี้เวท",
+ "นอนหงายหรือห้อยตัวกับบาร์ ยกขาตรงขึ้นจนตั้งฉาก แล้วลดลงช้าโดยหลังไม่แอ่น","กดหลังล่างแนบพื้นไว้ตลอด"],
+["รัสเซียนทวิสต์","russian twist","reps","แกนกลาง","บอดี้เวท",
+ "นั่งเอนหลังเล็กน้อย ยกเท้าพ้นพื้น บิดลำตัวแตะสลับซ้ายขวา","บิดจากลำตัว ไม่ใช่แค่แกว่งแขน"],
+["เมาน์เทนไคลม์เบอร์","mountain climber","time","แกนกลาง","บอดี้เวท",
+ "อยู่ในท่าวิดพื้น สลับดึงเข่าเข้าหาอกเร็ว ๆ ต่อเนื่อง","สะโพกอยู่ระดับเดิม อย่าโด่งขึ้น"],
+["วิ่ง","running,run,jog,วิ่งจ๊อก","cardio","คาร์ดิโอ","คาร์ดิโอ",
+ "วิ่งต่อเนื่องในจังหวะที่ยังพูดเป็นประโยคสั้นได้ ลงน้ำหนักกลางเท้า","เพิ่มระยะไม่เกิน 10% ต่อสัปดาห์เพื่อกันบาดเจ็บ"],
+["เดินเร็ว","brisk walking,walk,เดิน","cardio","คาร์ดิโอ","คาร์ดิโอ",
+ "เดินเร็วจนหายใจแรงขึ้นแต่ยังคุยได้ แกว่งแขนเป็นจังหวะ","เหมาะกับวันพักฟื้นหรือคนเริ่มต้น"],
+["ปั่นจักรยาน","cycling,bike,spin","cardio","คาร์ดิโอ","คาร์ดิโอ",
+ "ปรับอานให้เข่างอเล็กน้อยตอนปั่นสุด แล้วปั่นต่อเนื่องในรอบขาที่สม่ำเสมอ","รอบขา 80–90 รอบ/นาที ถนอมเข่ากว่าการฝืนเกียร์หนัก"],
+["ว่ายน้ำ","swimming,swim","cardio","คาร์ดิโอ","คาร์ดิโอ",
+ "ว่ายต่อเนื่องเป็นรอบสระ หายใจเป็นจังหวะสม่ำเสมอ","บันทึกเป็นเวลาและระยะทางรวมของวันนั้น"],
+["ลู่วิ่งเอียง","incline treadmill,treadmill walk","cardio","คาร์ดิโอ","คาร์ดิโอ",
+ "ตั้งความชัน 8–12% เดินเร็วโดยไม่จับราว","เผาผลาญดีและแรงกระแทกน้อยกว่าการวิ่ง"],
+["กระโดดเชือก","jump rope,skipping","time","คาร์ดิโอ","คาร์ดิโอ",
+ "กระโดดเบา ๆ ด้วยปลายเท้า หมุนเชือกด้วยข้อมือ","เริ่มจากรอบละ 30–60 วินาที แล้วค่อยเพิ่ม"],
+["เบอร์พี","burpee","reps","คาร์ดิโอ","บอดี้เวท",
+ "ย่อลงวางมือพื้น ถีบขาไปหลังเป็นท่าวิดพื้น ดึงขากลับแล้วกระโดดขึ้น","เหนื่อยเร็วมาก เริ่มจากชุดละ 5–10 ครั้ง"],
+["โรอิ้ง","rowing machine,rower,เรือ","cardio","คาร์ดิโอ","เครื่อง",
+ "ดันด้วยขาก่อน แล้วเอนลำตัว จบด้วยการดึงแขนเข้าหาท้อง","ลำดับคือ ขา-ลำตัว-แขน และย้อนกลับตอนปล่อย"],
+["สเตปเปอร์","stair climber,stepper,บันได","cardio","คาร์ดิโอ","เครื่อง",
+ "ก้าวขึ้นต่อเนื่องโดยยืนตัวตรง ไม่ทิ้งน้ำหนักลงบนราวจับ","จับราวเบา ๆ เพื่อทรงตัวเท่านั้น"]
+].map(a=>({n:a[0],en:a[1],k:a[2],m:a[3],eq:a[4],how:a[5],tip:a[6]}));
+const EX_EQUIP=["บาร์เบล","ดัมเบล","เครื่อง","เคเบิล","บอดี้เวท","คาร์ดิโอ"];
+const catOfName=n=>EX_CAT.find(c=>c.n===n)||null;
+
+/* ---- ค้นหาแบบยืดหยุ่น: พิมพ์ผิด พิมพ์อังกฤษ หรือพิมพ์แค่บางส่วนก็เจอ ---- */
+const nrm=s=>String(s||"").toLowerCase().replace(/[\s\-_.()/,]/g,"");
+function lev(a,b){const m=a.length,n=b.length;
+  if(!m)return n;if(!n)return m;if(Math.abs(m-n)>3)return 99;
+  let prev=Array.from({length:n+1},(_,j)=>j),cur=new Array(n+1);
+  for(let i=1;i<=m;i++){cur[0]=i;
+    for(let j=1;j<=n;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+    const t=prev;prev=cur;cur=t}
+  return prev[n]}
+/* คะแนน 0–100 ยิ่งมากยิ่งตรง — 0 = ไม่ตรงเลย */
+function matchScore(q,fields){const Q=nrm(q);if(!Q)return 1;let best=0;
+  fields.forEach(f=>{if(!f)return;const H=nrm(f);if(!H)return;let sc=0;
+    if(H===Q)sc=100;
+    else if(H.startsWith(Q))sc=88;
+    else if(H.includes(Q))sc=74;
+    else{const words=String(f).toLowerCase().split(/[\s,/]+/).filter(Boolean);
+      if(words.some(w=>nrm(w).startsWith(Q)))sc=68;
+      else if(Q.length>=3){
+        const tol=Q.length<=4?1:Q.length<=7?2:3;
+        let d=lev(Q,H);
+        if(d>tol)words.forEach(w=>{const wd=lev(Q,nrm(w));if(wd<d)d=wd});
+        if(d>tol&&H.length>Q.length){ /* พิมพ์ผิดกลางคำยาว — ไล่ดูทีละช่วง */
+          for(let i=0;i+Q.length-tol<=H.length;i++){
+            const wd=lev(Q,H.substr(i,Q.length+tol));if(wd<d)d=wd;if(d<=tol)break}}
+        if(d<=tol)sc=60-d*8}}
+    if(sc>best)best=sc});
+  return best}
+/* ความเหมือนของชื่อ 0–1 — ใช้เดาว่าเป็นท่าเดียวกันที่สะกดต่างกัน */
+const simName=(a,b)=>{const A=nrm(a),B=nrm(b);
+  if(!A||!B)return 0;if(A===B)return 1;if(A.length<4||B.length<4)return 0;
+  const d=lev(A,B);return Math.max(0,1-d/Math.max(A.length,B.length))};
+const exFields=e=>[e.name,e.en||"",e.mus||"",e.eq||"",(catOfName(e.name)||{}).en||""];
+const catFields=c=>[c.n,c.en,c.m,c.eq];
+
+/* ---- ตัวเลือกท่า: ค้นหา + หมวด + วิธีทำ ----
+   onPick(ex) ได้ "ท่าในคลัง" เสมอ — ถ้าเลือกจากคลังมาตรฐานจะสร้างให้อัตโนมัติ */
+let pickQ="",pickCat="",pickOpen="";
+function exPicker(opt){opt=opt||{};
+  pickQ="";pickCat=opt.cat||"";pickOpen="";
+  const title=opt.title||"เลือกท่าออกกำลังกาย";
+  openSheet(`<h3>${esc(title)}</h3>
+    <div class="pickq"><input id="pkQ" placeholder="ค้นหา เช่น อก, bench, สควอท…" autocomplete="off"></div>
+    <div class="pickcats" id="pkCats"></div>
+    <div class="picklist" id="pkList"></div>
+    <div class="row2"><button class="cancel" id="mCancel">ปิด</button></div>`,"big");
+  const cats=[["","ทั้งหมด"],["__mine","ของฉัน"]].concat(MUSCLES.filter(m=>m!=="อื่นๆ").map(m=>[m,m]));
+  const drawCats=()=>{const box=$("#pkCats");box.innerHTML="";
+    cats.forEach(([id,nm])=>{const b=document.createElement("button");
+      b.className=pickCat===id?"on":"";b.textContent=nm;
+      b.onclick=()=>{pickCat=id;drawCats();draw()};box.appendChild(b)})};
+  const mkRow=(o,mine)=>{const row=document.createElement("div");row.className="pickrow"+(mine?" mine":"");
+    const c=mine?catOfName(o.name):o;
+    const how=(mine?(o.how||(c&&c.how)):o.how)||"";
+    const tip=(mine?(c&&c.tip):o.tip)||"";
+    const nm=mine?o.name:o.n,en=mine?((c&&c.en)||"").split(",")[0]:o.en.split(",")[0];
+    const kind=mine?o.kind:o.k,mus=mine?(o.mus||(c&&c.m)||""):o.m,eq=mine?((c&&c.eq)||""):o.eq;
+    const l=mine?lastLog(o.id):null,cnt=mine?exLogs(o.id).length:0;
+    const meta=[exKind(kind).nm,mus,eq,mine?(l?"ล่าสุด "+dfmtShort(l.date)+" · "+cnt+" ครั้ง":"ยังไม่เคยบันทึก"):""].filter(Boolean).join(" · ");
+    row.innerHTML=`<button class="pb"><span class="pn">${esc(nm)}${en?`<em>${esc(en)}</em>`:""}${mine?`<span class="tagmine">มีในคลัง</span>`:""}</span>
+        <span class="pm">${esc(meta)}</span></button>
+      ${how?`<button class="info${pickOpen===nm?" on":""}" aria-label="วิธีทำ">?</button>`:""}`;
+    row.querySelector(".pb").onclick=()=>pickDone(o,mine,opt);
+    const ib=row.querySelector(".info");
+    if(ib)ib.onclick=()=>{pickOpen=pickOpen===nm?"":nm;draw()};
+    const wrap=document.createElement("div");
+    wrap.appendChild(row);
+    if(how&&pickOpen===nm){const hb=document.createElement("div");hb.className="howbox";
+      hb.innerHTML=`<b>วิธีทำ</b> ${esc(how)}${tip?`<span class="tp">💡 ${esc(tip)}</span>`:""}`;
+      wrap.appendChild(hb)}
+    return wrap};
+  const draw=()=>{const list=$("#pkList");list.innerHTML="";
+    const q=pickQ.trim();
+    const okCat=(m)=>!pickCat||pickCat==="__mine"||m===pickCat;
+    let mine=exercises.filter(e=>okCat(e.mus||(catOfName(e.name)||{}).m||""))
+      .map(e=>({e:e,s:q?matchScore(q,exFields(e)):1}))
+      .filter(x=>x.s>0).sort((a,b)=>b.s-a.s||(lastLog(b.e.id)?lastLog(b.e.id).date:"").localeCompare(lastLog(a.e.id)?lastLog(a.e.id).date:""));
+    let cat=pickCat==="__mine"?[]:EX_CAT.filter(c=>okCat(c.m)&&!exercises.some(e=>e.name===c.n))
+      .map(c=>({c:c,s:q?matchScore(q,catFields(c)):1})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s);
+    if(!q){mine=mine.slice(0,40);cat=cat.slice(0,60)}
+    if(mine.length){const h=document.createElement("div");h.className="pickhd";h.textContent="ท่าของฉัน";list.appendChild(h);
+      mine.slice(0,30).forEach(x=>list.appendChild(mkRow(x.e,true)))}
+    if(cat.length){const h=document.createElement("div");h.className="pickhd";h.textContent="คลังท่าแนะนำ";list.appendChild(h);
+      cat.slice(0,40).forEach(x=>list.appendChild(mkRow(x.c,false)))}
+    if(!mine.length&&!cat.length){const d=document.createElement("div");d.className="empty";
+      d.innerHTML=`<div class="big">🔍</div>ไม่เจอท่าที่ตรง — สร้างเองได้เลยด้านล่าง`;list.appendChild(d)}
+    const nb=document.createElement("button");nb.className="photobtn";nb.style.marginTop="12px";
+    nb.textContent=q?`＋ สร้างท่าเอง “${q}”`:"＋ สร้างท่าเอง (ตั้งชื่อเอง)";
+    nb.onclick=()=>{closeSheet();exerciseModal(null,q,ex=>{if(opt.onPick)opt.onPick(ex);else logSheet(null,ex.id)},null,opt.rtId)};
+    list.appendChild(nb)};
+  drawCats();draw();
+  const qi=$("#pkQ");
+  qi.addEventListener("input",()=>{pickQ=qi.value;draw()});
+  $("#mCancel").onclick=closeSheet}
+/* เลือกท่าแล้ว — ถ้ามาจากคลังมาตรฐานก็สร้างเข้าคลังของเราก่อน (พร้อมวิธีทำ) */
+function pickDone(o,mine,opt){let ex;
+  if(mine)ex=o;
+  else{ex={id:uid(),name:o.n,kind:o.k,mus:o.m,eq:o.eq,how:o.how,
+      color:EX_COLORS[exercises.length%EX_COLORS.length],note:""};
+    exercises.push(ex);saveExercises()}
+  if(opt.rtId){const r=routines.find(x=>x.id===opt.rtId);
+    if(r&&!(r.exIds||[]).includes(ex.id)){r.exIds=(r.exIds||[]).concat([ex.id]);saveRoutines()}}
+  closeSheet();
+  if(opt.onPick)opt.onPick(ex);else logSheet(null,ex.id);
+  if(!mine)toast("เพิ่ม "+ex.name+" เข้าคลังแล้ว ✓")}
+
+/* ---- ประวัติย้อนหลังของท่า (ใช้ในหน้ากรอกค่า) ---- */
+function logHistHTML(exId,skipLogId){const ex=exOf(exId),m=wMetric(ex.kind,PR_OF[ex.kind]),unit=m.u();
+  const by={};wlogs.forEach(l=>{if(l.exId!==exId||(skipLogId&&l.id===skipLogId))return;
+    (by[l.date]=by[l.date]||[]).push(...(l.sets||[]))});
+  const days=Object.keys(by).sort();
+  if(!days.length)return `<div class="loghist"><div class="lhh">ยังไม่เคยบันทึกท่านี้<b>ครั้งแรก 💪</b></div></div>`;
+  const pts=days.map(d=>({d:d,v:m.f(by[d])}));
+  const best=Math.max(...pts.map(p=>p.v));
+  const last3=pts.slice(-3).reverse();
+  const rows=last3.map((p,i)=>{const prev=pts[pts.length-1-i-1];
+    const d=prev?p.v-prev.v:0,pc=prev&&prev.v?Math.round(d/prev.v*100):0;
+    const cls=!prev?"fl":d>0?"up":d<0?"dn":"fl";
+    const sets=(by[p.d]||[]).map(s=>setPlain(ex.kind,s)).join(", ");
+    return `<div class="lhrow"><span class="d">${esc(dfmtShort(p.d))}</span>
+      <span class="s">${esc(sets)}</span>
+      <span class="dl ${cls}">${prev?(d>0?"+":d<0?"−":"±")+Math.abs(pc)+"%":"—"}</span></div>`}).join("");
+  return `<div class="loghist">
+    <div class="lhh"><span>${esc(m.nm)} · ย้อนหลัง</span><b>ดีที่สุด ${esc(n1(best))} ${esc(unit)}</b></div>
+    ${pts.length>1?lineChart(pts.slice(-10),unit,true):""}
+    ${rows}</div>`}
+
+/* ---- หน้ารายละเอียดท่า — สถิติรวมทุกโปรแกรมอยู่ที่นี่ ---- */
+function exSheet(e){const l=lastLog(e.id),cnt=exLogs(e.id).length;
+  const m=wMetric(e.kind,PR_OF[e.kind]),unit=m.u();
+  const all=exSeries(e.id,m.id,0),best=all.length?Math.max(...all.map(p=>p.v)):0;
+  const rts=routines.filter(r=>(r.exIds||[]).includes(e.id));
+  const c=catOfName(e.name),how=e.how||(c&&c.how)||"",tip=(c&&c.tip)||"";
+  openSheet(`<h3>${esc(e.name)}</h3>
+    <div class="hintline">${exKind(e.kind).ic} ${exKind(e.kind).nm}${e.mus?" · "+esc(e.mus):""}${e.eq||(c&&c.eq)?" · "+esc(e.eq||c.eq):""}</div>
+    <div class="exstat">
+      <div><b>${cnt}</b><span>ครั้งที่บันทึก</span></div>
+      <div><b>${esc(n1(best))}</b><span>${esc(m.nm)} (${esc(unit)})</span></div>
+      <div><b>${l?esc(dfmtShort(l.date)):"—"}</b><span>ล่าสุด</span></div>
+    </div>
+    ${all.length>1?lineChart(all.slice(-14),unit,true):""}
+    ${how?`<div class="howbox" style="margin-top:10px"><b>วิธีทำ</b> ${esc(how)}${tip?`<span class="tp">💡 ${esc(tip)}</span>`:""}</div>`:""}
+    <label class="fl" style="margin-top:12px">อยู่ในโปรแกรมฝึก (แตะเพื่อเพิ่ม/เอาออก)</label>
+    <div class="chips" id="exsRt" style="margin-bottom:6px"></div>
+    <div class="hintline">สถิติของท่านี้<b>รวมทุกโปรแกรม</b> — เล่นท่าเดียวกันในโปรแกรมไหน กราฟก็ต่อกันเส้นเดียว</div>
+    <button class="photobtn" id="exsLog">＋ บันทึกท่านี้</button>
+    <button class="photobtn" id="exsEdit">✎ แก้ไขชื่อ · ชนิด · สี</button>
+    <button class="photobtn" id="exsMerge">⇄ รวมกับท่าอื่น (ย้ายสถิติไปรวมกัน)</button>
+    <button class="photobtn" id="exsDel" style="color:var(--rose);border-color:var(--rose)">🗑 ลบท่านี้</button>
+    <div class="row2"><button class="cancel" id="mCancel">ปิด</button></div>`,"big");
+  const drawRt=()=>{const box=$("#exsRt");box.innerHTML="";
+    if(!routines.length){box.innerHTML=`<span class="hintline" style="margin:0">ยังไม่มีโปรแกรมฝึก</span>`;return}
+    routines.forEach(r=>{const on=(r.exIds||[]).includes(e.id),b=document.createElement("button");
+      b.className="chip"+(on?" on":"");b.textContent=r.name;
+      b.onclick=()=>{if(on)r.exIds=r.exIds.filter(id=>id!==e.id);else r.exIds=(r.exIds||[]).concat([e.id]);
+        saveRoutines();drawRt();renderWorkout()};box.appendChild(b)})};
+  drawRt();
+  $("#exsLog").onclick=()=>{closeSheet();logSheet(null,e.id)};
+  $("#exsEdit").onclick=()=>{closeSheet();exerciseModal(e)};
+  $("#exsMerge").onclick=()=>{closeSheet();mergeExercise(e)};
+  $("#exsDel").onclick=()=>{closeSheet();deleteExercise(e)};
+  $("#mCancel").onclick=closeSheet}
+
+/* ---- รวมสองท่าที่จริง ๆ แล้วเป็นท่าเดียวกัน ให้สถิติต่อกัน ---- */
+function mergeExercise(e){const others=exercises.filter(x=>x.id!==e.id);
+  if(!others.length){toast("ยังไม่มีท่าอื่นให้รวม");return}
+  openSheet(`<h3>รวม “${esc(e.name)}” เข้ากับ…</h3>
+    <div class="hintline">บันทึกทั้งหมด (${exLogs(e.id).length} ครั้ง) จะย้ายไปอยู่กับท่าที่เลือก และโปรแกรมที่เคยใช้ท่านี้จะเปลี่ยนไปใช้ท่านั้นแทน · ท่า “${esc(e.name)}” จะถูกลบ</div>
+    <div class="exlist" id="mgList"></div>
+    <div class="row2"><button class="cancel" id="mCancel">ยกเลิก</button></div>`,"big");
+  const L=$("#mgList");
+  others.sort((a,b)=>(a.kind===e.kind?0:1)-(b.kind===e.kind?0:1)||simName(e.name,b.name)-simName(e.name,a.name));
+  others.forEach(t=>{const b=document.createElement("button");b.className="exmin";
+    b.innerHTML=`<span class="dot" style="background:${t.color}"></span>
+      <span class="nm">${esc(t.name)}<small style="display:block;font-weight:400;font-size:.7rem;color:var(--ink-3)">${esc(exKind(t.kind).nm)} · ${exLogs(t.id).length} ครั้ง${t.kind!==e.kind?" · คนละชนิด":""}</small></span>
+      <span class="ch">›</span>`;
+    b.onclick=()=>{closeSheet();
+      confirmSheet(`ย้ายบันทึกของ “${e.name}” ไปรวมกับ “${t.name}”?`,()=>{
+        wlogs.forEach(l=>{if(l.exId===e.id)l.exId=t.id});
+        routines.forEach(r=>{if((r.exIds||[]).includes(e.id))
+          r.exIds=r.exIds.filter(id=>id!==e.id).concat((r.exIds||[]).includes(t.id)?[]:[t.id])});
+        exercises=exercises.filter(x=>x.id!==e.id);
+        wCmpEx=wCmpEx.filter(id=>id!==e.id);store.set("sd_w_cmp",wCmpEx);
+        if(wChartEx===e.id){wChartEx=t.id;store.set("sd_w_ex",t.id)}
+        saveWlogs();saveRoutines();saveExercises();renderWorkout();
+        toast("รวมแล้ว ✓ สถิติต่อกันเรียบร้อย")},"รวมท่า")};
+    L.appendChild(b)});
+  $("#mCancel").onclick=closeSheet}
+
 /* ---- โปรแกรมฝึก (routines) · sd_wroutines:[{id,name,exIds}] ---- */
 const ROUTINE_PRESETS=[
   {n:"Push day",ex:["เบนช์เพรส","โอเวอร์เฮดเพรส","ดิพ","ไตรเซ็ปเพรสดาวน์"]},
@@ -2529,23 +2916,31 @@ const ROUTINE_PRESETS=[
   {n:"คาร์ดิโอ",ex:["วิ่ง","ปั่นจักรยาน"]}];
 const rtLogged=(exId,date)=>wlogs.find(l=>l.exId===exId&&l.date===date)||null;
 const rtDone=r=>(r.exIds||[]).filter(id=>rtLogged(id,wDay)).length;
-function renderRoutines(){const box=$("#wRtChips");if(!box)return;box.innerHTML="";
-  routines.forEach(r=>{const tot=(r.exIds||[]).length,done=rtDone(r);
-    const b=document.createElement("button");b.className="chip"+(tot&&done===tot?" on":"");
-    b.innerHTML=`${esc(r.name)}<span class="cbadge">${done}/${tot}</span>`+(tot&&done===tot?`<span class="cdone">✓</span>`:"");
+function renderRoutines(){const box=$("#wRtGrid");if(!box)return;box.innerHTML="";
+  routines.forEach((r,i)=>{const ids=(r.exIds||[]).filter(id=>exercises.some(e=>e.id===id));
+    const tot=ids.length,done=ids.filter(id=>rtLogged(id,wDay)).length,full=tot&&done===tot;
+    const b=document.createElement("button");b.className="rtcard"+(full?" done":"");
+    b.style.setProperty("--ac",full?"var(--green)":EX_COLORS[i%EX_COLORS.length]);
+    b.innerHTML=`<div class="rh"><span class="rn">${esc(r.name)}</span>
+        <span class="rc">${done}/${tot}${full?" ✓":""}</span></div>
+      <div class="rbar"><i style="width:${tot?Math.round(done/tot*100):0}%"></i></div>
+      <div class="rex">${tot?esc(ids.map(id=>exOf(id).name).join(" · ")):"ยังไม่มีท่าในโปรแกรม — แตะเพื่อเพิ่ม"}</div>`;
     b.onclick=()=>routineSheet(r);box.appendChild(b)});
-  const nb=document.createElement("button");nb.className="chip add";nb.textContent="＋ โปรแกรมใหม่";
+  const nb=document.createElement("button");nb.className="rtadd";
+  nb.textContent=routines.length?"＋ โปรแกรมใหม่":"＋ สร้างโปรแกรมแรก เช่น Push day";
   nb.onclick=()=>routineEditor();box.appendChild(nb);
+  /* ชุดสำเร็จรูปโชว์เฉพาะตอนยังไม่มีโปรแกรมเลย — มีแล้วก็ไม่ต้องรก */
   const pre=$("#wRtPreset");pre.innerHTML="";
   const left=ROUTINE_PRESETS.filter(pr=>!routines.some(r=>r.name===pr.n));
-  pre.hidden=!left.length;
+  pre.hidden=!left.length||routines.length>0;
   left.forEach(pr=>{const b=document.createElement("button");b.className="chip add";
     b.innerHTML=`＋ ${esc(pr.n)}<span class="cbadge">${pr.ex.length}</span>`;
     b.onclick=()=>addRoutinePreset(pr);pre.appendChild(b)})}
 /* เทมเพลตสำเร็จรูป — สร้างท่าที่ยังไม่มีในคลังให้อัตโนมัติ */
 function addRoutinePreset(pr){const ids=pr.ex.map(n=>{let e=exercises.find(x=>x.name===n);
-  if(!e){const d=EX_STARTER.find(x=>x.n===n)||{k:"strength",m:""};
-    e={id:uid(),name:n,kind:d.k,mus:d.m,color:EX_COLORS[exercises.length%EX_COLORS.length],note:""};exercises.push(e)}
+  if(!e){const d=catOfName(n)||{k:"strength",m:"",eq:"",how:""};
+    e={id:uid(),name:n,kind:d.k,mus:d.m,eq:d.eq,how:d.how,
+      color:EX_COLORS[exercises.length%EX_COLORS.length],note:""};exercises.push(e)}
   return e.id});
   routines.push({id:uid(),name:pr.n,exIds:ids});saveExercises();saveRoutines();renderWorkout();
   toast(`เพิ่มโปรแกรม ${pr.n} แล้ว ✓ แตะเพื่อเริ่มบันทึก`)}
@@ -2585,7 +2980,7 @@ function routineEditor(r){const edit=!!r;let ids=(r&&r.exIds?r.exIds.slice():[])
     <div id="rtSel"></div>
     <label class="fl">แตะเพื่อเพิ่มท่า</label>
     <div class="chips" id="rtAddChips" style="margin-bottom:10px"></div>
-    <button class="photobtn" id="rtNewEx">＋ สร้างท่าใหม่</button>
+    <button class="photobtn" id="rtNewEx">🔍 ค้นหาท่าจากคลังแนะนำ / สร้างท่าใหม่</button>
     ${edit?`<button class="photobtn" id="rtDel" style="color:var(--rose);border-color:var(--rose)">🗑 ลบโปรแกรมนี้</button>`:""}
     <div class="row2"><button class="cancel" id="mCancel">ยกเลิก</button><button class="save" id="mSave">บันทึก</button></div>`,"big");
   const draw=()=>{const sel=$("#rtSel");sel.innerHTML="";$("#rtN").textContent=ids.length;
@@ -2607,10 +3002,11 @@ function routineEditor(r){const edit=!!r;let ids=(r&&r.exIds?r.exIds.slice():[])
       b.innerHTML=`<span class="cd" style="background:${e.color}"></span>${esc(e.name)}`;
       b.onclick=()=>{ids.push(e.id);draw()};box.appendChild(b)})};
   draw();
-  $("#rtNewEx").onclick=()=>{closeSheet();exerciseModal(null,"",ex=>{
-    const keep=ids.concat([ex.id]);
-    if(edit){r.exIds=keep;saveRoutines();routineEditor(r)}
-    else routineEditor({id:null,name:$("#rtName")?$("#rtName").value:"",exIds:keep})})};
+  $("#rtNewEx").onclick=()=>{const nm0=$("#rtName")?$("#rtName").value:"";closeSheet();
+    exPicker({title:"เพิ่มท่าเข้าโปรแกรม",onPick:ex=>{
+      const keep=ids.includes(ex.id)?ids:ids.concat([ex.id]);
+      if(edit){r.exIds=keep;saveRoutines();routineEditor(r)}
+      else routineEditor({id:null,name:nm0,exIds:keep})}})};
   if(edit)$("#rtDel").onclick=()=>{closeSheet();
     confirmSheet(`ลบโปรแกรม "${r.name}"? ท่าและบันทึกทั้งหมดยังอยู่ครบ`,()=>{
       routines=routines.filter(x=>x.id!==r.id);saveRoutines();renderWorkout();toast("ลบโปรแกรมแล้ว")},"ลบโปรแกรม")};
@@ -2657,10 +3053,11 @@ $("#wToday").onclick=()=>wGoDay(todayKey());
 $("#wLabel").onclick=()=>openDatePicker({cur:()=>wDay,pick:wGoDay,
   dots:()=>new Set(wlogs.map(l=>l.date))});
 $("#wCfg").onclick=workoutSettings;
-$("#wAdd").onclick=quickAddWorkout;
-$("#wQuick").addEventListener("keydown",e=>{if(e.key==="Enter")quickAddWorkout()});
-$("#wExNew").onclick=()=>exerciseModal(null,"",null,null,wExFilter);
-$("#wRtNew").onclick=()=>routineEditor();
+$("#wAdd").onclick=()=>exPicker({title:"บันทึกท่าออกกำลังกาย"});
+$("#wExNew").onclick=()=>exPicker({title:"เพิ่มท่าเข้าคลัง",
+  cat:"",rtId:(wExFilter&&wExFilter!=="__none")?wExFilter:"",
+  onPick:ex=>{renderWorkout();exSheet(ex)}});
+$("#wExQ").addEventListener("input",e=>{wExQ=e.target.value;renderWEx()});
 $("#wVolSel").onchange=e=>{wVolMetric=e.target.value;store.set("sd_w_vol",wVolMetric);renderWVolume()};
 $("#wBodyAdd").onclick=addBodyWeight;
 $("#wBodyIn").addEventListener("keydown",e=>{if(e.key==="Enter")addBodyWeight()});

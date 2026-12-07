@@ -407,8 +407,17 @@ a{color:inherit}
 .rtcard .rbar{height:7px;border-radius:5px;background:var(--surface-2);margin-top:12px;overflow:hidden}
 .rtcard .rbar i{display:block;height:100%;border-radius:5px;background:var(--ac,var(--teal));transition:width .35s}
 .rtcard .rex{font-size:.77rem;color:var(--ink-3);margin-top:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rtcard .rgrip{flex:none;color:var(--ink-3);font-size:1.1rem;line-height:1;opacity:.4;cursor:grab;
+  touch-action:none;padding:2px 4px;margin-left:-4px}
+.rtcard .rnext{flex:none;font-size:.62rem;font-weight:700;background:var(--gold-soft);color:var(--gold-ink);
+  padding:3px 9px;border-radius:20px;white-space:nowrap}
+:root[data-theme="dark"] .rtcard .rnext,:root:not([data-theme="light"]) .rtcard .rnext{color:var(--gold)}
 .rtadd{width:100%;padding:15px;border-radius:var(--radius);border:1.5px dashed var(--line-2);background:none;
   color:var(--ink-3);font-weight:600;font-size:.9rem}
+.exmore{width:100%;padding:11px;border-radius:11px;border:1px dashed var(--line-2);background:none;
+  color:var(--ink-2);font-size:.83rem;font-weight:600;margin-top:5px}
+.howvid{display:inline-flex;align-items:center;gap:5px;margin-top:9px;color:var(--accent);font-weight:700;
+  font-size:.8rem;background:none;border:none;padding:0}
 /* ปุ่มหลักของหน้า */
 .bigadd{width:100%;padding:15px;border-radius:var(--radius-sm);border:none;background:var(--ink);color:var(--surface);
   font-size:1rem;font-weight:700;box-shadow:var(--shadow);margin:12px 0 10px}
@@ -2408,10 +2417,11 @@ function renderWExFilter(){const box=$("#wExFilter");if(!box)return;box.innerHTM
   routines.forEach(r=>mk(r.id,r.name,exercises.filter(e=>exInRt(e,r.id)).length));
   const none=exercises.filter(exNoRt).length;
   if(none)mk("__none","ยังไม่อยู่ในโปรแกรม",none)}
-let wExQ="";
+let wExQ="",wExAll=false;
+const EX_PEEK=5;
 function renderWEx(){const list=$("#wExList");if(!list)return;list.innerHTML="";
   renderWExFilter();renderDupHint();
-  const find=$("#wExFind");if(find)find.hidden=exercises.length<8;
+  const find=$("#wExFind");if(find)find.hidden=exercises.length<EX_PEEK+1;
   const q=wExQ.trim();
   let shown=exercises.filter(e=>!wExFilter||(wExFilter==="__none"?exNoRt(e):exInRt(e,wExFilter)));
   if(q)shown=shown.map(e=>({e:e,s:matchScore(q,exFields(e))})).filter(x=>x.s>0)
@@ -2422,11 +2432,17 @@ function renderWEx(){const list=$("#wExList");if(!list)return;list.innerHTML="";
   if(!exercises.length){list.innerHTML=`<div class="empty"><div class="big">🏋️</div>
     ยังไม่มีท่าในคลัง — กด ＋ เพิ่มท่า แล้วเลือกจากคลังแนะนำ (มีวิธีทำให้ด้วย) หรือตั้งชื่อเอง</div>`;return}
   if(!shown.length){list.innerHTML=`<div class="empty" style="padding:20px">ไม่เจอท่าที่ค้นหา</div>`;return}
-  shown.forEach(e=>{const l=lastLog(e.id),b=document.createElement("button");b.className="exmin";
+  /* ค่าเริ่มต้นโชว์แค่ไม่กี่ท่าที่เพิ่งใช้ ที่เหลือกดดูได้ — กันคลังยาวเป็นพรืด */
+  const cut=!q&&!wExAll&&shown.length>EX_PEEK;
+  (cut?shown.slice(0,EX_PEEK):shown).forEach(e=>{const l=lastLog(e.id),b=document.createElement("button");
+    b.className="exmin";
     b.innerHTML=`<span class="dot" style="background:${e.color}"></span>
       <span class="nm">${esc(e.name)}</span>
       <span class="mt">${l?esc(dfmtShort(l.date)):"ยังไม่เคยทำ"}</span><span class="ch">›</span>`;
-    b.onclick=()=>exSheet(e);list.appendChild(b)})}
+    b.onclick=()=>exSheet(e);list.appendChild(b)});
+  if(!q&&shown.length>EX_PEEK){const mb=document.createElement("button");mb.className="exmore";
+    mb.textContent=cut?`ดูทั้งหมด ${shown.length} ท่า ▾`:"ย่อลง ▴";
+    mb.onclick=()=>{wExAll=!wExAll;renderWEx()};list.appendChild(mb)}}
 /* ชื่อคล้ายกันมาก = มักเป็นท่าเดียวกันที่พิมพ์คนละแบบ ทำให้สถิติแยกกันโดยไม่ตั้งใจ */
 function renderDupHint(){const box=$("#wExDup");if(!box)return;box.innerHTML="";
   let pair=null;
@@ -2440,6 +2456,7 @@ function renderDupHint(){const box=$("#wExDup");if(!box)return;box.innerHTML="";
 function deleteExercise(e){const n=exLogs(e.id).length;
   confirmSheet(`ลบท่า "${e.name}"?`+(n?` บันทึก ${n} ครั้งของท่านี้จะถูกลบไปด้วย`:""),()=>{
     exercises=exercises.filter(x=>x.id!==e.id);wlogs=wlogs.filter(l=>l.exId!==e.id);
+    delPhoto(exPhotoKey(e.id));
     routines.forEach(r=>{r.exIds=(r.exIds||[]).filter(id=>id!==e.id)});
     wCmpEx=wCmpEx.filter(id=>id!==e.id);store.set("sd_w_cmp",wCmpEx);
     if(wChartEx===e.id){wChartEx="";store.set("sd_w_ex","")}
@@ -2747,6 +2764,11 @@ const EX_CAT=[
 ].map(a=>({n:a[0],en:a[1],k:a[2],m:a[3],eq:a[4],how:a[5],tip:a[6]}));
 const EX_EQUIP=["บาร์เบล","ดัมเบล","เครื่อง","เคเบิล","บอดี้เวท","คาร์ดิโอ"];
 const catOfName=n=>EX_CAT.find(c=>c.n===n)||null;
+/* รูปของท่าเก็บในเครื่องเหมือนรูปสลิป (คีย์ ex_<id>) ส่วนวิดีโอเปิดค้น YouTube ให้ */
+const exPhotoKey=id=>"ex_"+id;
+function exVideoUrl(e){const c=catOfName(e.name);
+  const q=(c&&c.en?c.en.split(",")[0]:e.name)+" exercise form";
+  return "https://www.youtube.com/results?search_query="+encodeURIComponent(q)}
 
 /* ---- ค้นหาแบบยืดหยุ่น: พิมพ์ผิด พิมพ์อังกฤษ หรือพิมพ์แค่บางส่วนก็เจอ ---- */
 const nrm=s=>String(s||"").toLowerCase().replace(/[\s\-_.()/,]/g,"");
@@ -2815,7 +2837,9 @@ function exPicker(opt){opt=opt||{};
     const wrap=document.createElement("div");
     wrap.appendChild(row);
     if(how&&pickOpen===nm){const hb=document.createElement("div");hb.className="howbox";
-      hb.innerHTML=`<b>วิธีทำ</b> ${esc(how)}${tip?`<span class="tp">💡 ${esc(tip)}</span>`:""}`;
+      hb.innerHTML=`<b>วิธีทำ</b> ${esc(how)}${tip?`<span class="tp">💡 ${esc(tip)}</span>`:""}
+        <button class="howvid">▶ ดูวิดีโอท่านี้</button>`;
+      hb.querySelector(".howvid").onclick=()=>openExternal(exVideoUrl(mine?o:{name:o.n}));
       wrap.appendChild(hb)}
     return wrap};
   const draw=()=>{const list=$("#pkList");list.innerHTML="";
@@ -2889,6 +2913,10 @@ function exSheet(e){const l=lastLog(e.id),cnt=exLogs(e.id).length;
     </div>
     ${all.length>1?lineChart(all.slice(-14),unit,true):""}
     ${how?`<div class="howbox" style="margin-top:10px"><b>วิธีทำ</b> ${esc(how)}${tip?`<span class="tp">💡 ${esc(tip)}</span>`:""}</div>`:""}
+    <img class="dphoto" id="exsImg" alt="รูปท่า" hidden style="margin-top:10px">
+    <button class="photobtn" id="exsPhoto" style="margin-top:10px">📷 แนบรูปท่า (เก็บในเครื่อง)</button>
+    <input type="file" id="exsFile" accept="image/*" hidden>
+    <button class="photobtn" id="exsVid">▶ ดูวิดีโอวิธีทำบน YouTube</button>
     <label class="fl" style="margin-top:12px">อยู่ในโปรแกรมฝึก (แตะเพื่อเพิ่ม/เอาออก)</label>
     <div class="chips" id="exsRt" style="margin-bottom:6px"></div>
     <div class="hintline">สถิติของท่านี้<b>รวมทุกโปรแกรม</b> — เล่นท่าเดียวกันในโปรแกรมไหน กราฟก็ต่อกันเส้นเดียว</div>
@@ -2904,6 +2932,18 @@ function exSheet(e){const l=lastLog(e.id),cnt=exLogs(e.id).length;
       b.onclick=()=>{if(on)r.exIds=r.exIds.filter(id=>id!==e.id);else r.exIds=(r.exIds||[]).concat([e.id]);
         saveRoutines();drawRt();renderWorkout()};box.appendChild(b)})};
   drawRt();
+  getPhoto(exPhotoKey(e.id)).then(d=>{const im=$("#exsImg");if(!im||!d)return;
+    im.src=d;im.hidden=false;const pb=$("#exsPhoto");if(pb)pb.textContent="📷 เปลี่ยน/ลบรูปท่า"});
+  $("#exsPhoto").onclick=()=>{const im=$("#exsImg");
+    if(im&&!im.hidden){confirmSheet("ลบรูปของท่านี้?",()=>{delPhoto(exPhotoKey(e.id));exSheet(e)},"ลบรูป");return}
+    $("#exsFile").click()};
+  $("#exsFile").onchange=async ev=>{const f=ev.target.files[0];if(!f)return;
+    $("#exsPhoto").textContent="กำลังบีบอัด…";
+    const data=await compressImage(f,900,.72);
+    if(data){putPhoto(exPhotoKey(e.id),data);const im=$("#exsImg");im.src=data;im.hidden=false;
+      $("#exsPhoto").textContent="📷 เปลี่ยน/ลบรูปท่า";toast("แนบรูปแล้ว ✓ (เก็บในเครื่องนี้)")}
+    else $("#exsPhoto").textContent="📷 แนบรูปท่า (เก็บในเครื่อง)"};
+  $("#exsVid").onclick=()=>openExternal(exVideoUrl(e));
   $("#exsLog").onclick=()=>{closeSheet();logSheet(null,e.id)};
   $("#exsEdit").onclick=()=>{closeSheet();exerciseModal(e)};
   $("#exsMerge").onclick=()=>{closeSheet();mergeExercise(e)};
@@ -2945,16 +2985,33 @@ const ROUTINE_PRESETS=[
   {n:"คาร์ดิโอ",ex:["วิ่ง","ปั่นจักรยาน"]}];
 const rtLogged=(exId,date)=>wlogs.find(l=>l.exId===exId&&l.date===date)||null;
 const rtDone=r=>(r.exIds||[]).filter(id=>rtLogged(id,wDay)).length;
+/* วันที่ล่าสุดที่เคยเล่นท่าในโปรแกรมนี้ — ใช้หาว่าโปรแกรมไหนถึงคิว */
+function rtLastDate(r){const ds=(r.exIds||[]).map(id=>{const l=lastLog(id);return l?l.date:""}).filter(Boolean);
+  return ds.length?ds.sort().pop():""}
+function nextRoutineId(){if(routines.length<2)return "";
+  const act=routines.find(r=>(r.exIds||[]).some(id=>rtLogged(id,wDay)));
+  if(act)return act.id;                       /* วันนี้เริ่มโปรแกรมไหนไปแล้ว ก็อันนั้นแหละ */
+  let best=null,bd="9999-99-99";
+  routines.forEach(r=>{const d=rtLastDate(r)||"0000-00-00";if(d<bd){bd=d;best=r}});
+  return best?best.id:""}
 function renderRoutines(){const box=$("#wRtGrid");if(!box)return;box.innerHTML="";
+  const nxt=nextRoutineId();
   routines.forEach((r,i)=>{const ids=(r.exIds||[]).filter(id=>exercises.some(e=>e.id===id));
     const tot=ids.length,done=ids.filter(id=>rtLogged(id,wDay)).length,full=tot&&done===tot;
-    const b=document.createElement("button");b.className="rtcard"+(full?" done":"");
+    const b=document.createElement("div");b.className="rtcard"+(full?" done":"");
+    b.dataset.id=r.id;b.setAttribute("role","button");b.tabIndex=0;
     b.style.setProperty("--ac",full?"var(--green)":EX_COLORS[i%EX_COLORS.length]);
-    b.innerHTML=`<div class="rh"><span class="rn">${esc(r.name)}</span>
+    b.innerHTML=`<div class="rh">${routines.length>1?`<span class="rgrip" aria-label="ลากเพื่อเรียงลำดับ">⠿</span>`:""}
+        <span class="rn">${esc(r.name)}</span>
+        ${r.id===nxt&&!full?`<span class="rnext">ถัดไป</span>`:""}
         <span class="rc">${done}/${tot}${full?" ✓":""}</span></div>
       <div class="rbar"><i style="width:${tot?Math.round(done/tot*100):0}%"></i></div>
       <div class="rex">${tot?esc(ids.map(id=>exOf(id).name).join(" · ")):"ยังไม่มีท่าในโปรแกรม — แตะเพื่อเพิ่ม"}</div>`;
-    b.onclick=()=>routineSheet(r);box.appendChild(b)});
+    b.onclick=ev=>{if(ev.target.closest(".rgrip"))return;routineSheet(r)};
+    box.appendChild(b)});
+  makeSortable(box,".rtcard",".rgrip",ids=>{const map={};routines.forEach(r=>{map[r.id]=r});
+    routines=ids.map(id=>map[id]).filter(Boolean).concat(routines.filter(r=>!ids.includes(r.id)));
+    saveRoutines();renderRoutines()});
   const nb=document.createElement("button");nb.className="rtadd";
   nb.textContent=routines.length?"＋ โปรแกรมใหม่":"＋ สร้างโปรแกรมแรก เช่น Push day";
   nb.onclick=()=>routineEditor();box.appendChild(nb);

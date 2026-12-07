@@ -1095,7 +1095,7 @@ body.lb-editing .nav{display:none}
 "use strict";
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const DAY=864e5;
-const APP_VER="v25";
+const APP_VER="v26";
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
   set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(window.__sdOnChange){try{window.__sdOnChange()}catch(e){}}
     if(window.__sdGcHook){try{window.__sdGcHook(k)}catch(e){}}}};
@@ -3982,9 +3982,9 @@ function gcExamEv(e){return Object.assign({summary:"📝 "+e.name,description:"�
 /* สิ่งที่ควรอยู่ในปฏิทินตอนนี้ — ของเก่าเกิน 7 วันที่ยังไม่เคย sync จะไม่ถูกดันขึ้นไป (กันปฏิทินรก) */
 function gcItems(){const out={},min=dk(new Date(Date.now()-7*DAY));
   tasks.forEach(t=>{if(!t.due)return;const eid=gcEid("t",t.id);if(!gc.links[eid]&&t.due<min)return;
-    out[eid]={k:"t",id:t.id,ev:gcTaskEv(t)}});
+    out[eid]={k:"t",id:t.id,ev:gcTaskEv(t),f:gcFields("t",t)}});
   exams.forEach(e=>{if(!e.date)return;const eid=gcEid("e",e.id);if(!gc.links[eid]&&e.date<min)return;
-    out[eid]={k:"e",id:e.id,ev:gcExamEv(e)}});
+    out[eid]={k:"e",id:e.id,ev:gcExamEv(e),f:gcFields("e",e)}});
   return out}
 function gcFromEv(ev){const s=ev.start||{},en=ev.end||{};let date="",time="",dur=0;
   if(s.date)date=s.date;
@@ -4043,6 +4043,7 @@ async function gcPostOAuth(body){const tok=gcTok();if(!tok){const e=new Error("�
   let i=0;const worker=async()=>{while(i<jobs.length){const[id,fn]=jobs[i++];
     try{await fn()}catch(e){if(e.auth)throw e;failed[id]=String(e.message||e)}}};
   await Promise.all([worker(),worker(),worker(),worker()]);
+  if(body.pull===false)return{ok:true,done,failed,events:null};
   const events=[];let page="";
   do{const q=new URLSearchParams({privateExtendedProperty:"sd=1",showDeleted:"true",maxResults:"2500",
       fields:"nextPageToken,items(id,status,summary,location,start,end,updated)"});if(page)q.set("pageToken",page);
@@ -4082,49 +4083,70 @@ function gcBanner(){let b=$("#gcBan");const need=gc.on&&gcMode()==="oauth"&&!gcT
 function gcRemoveLocal(L){if(L.k==="t"){delPhoto(L.id);tasks=tasks.filter(x=>x.id!==L.id)}
   else if(L.k==="e")exams=exams.filter(x=>x.id!==L.id)}
 /* ปฏิทิน → แอป */
-function gcApplyPull(events,skip){const map=new Map(events.map(e=>[e.id,e]));const gone=[];let edits=0;
-  for(const[eid,L]of Object.entries(gc.links)){if(skip.has(eid))continue;const ev=map.get(eid);
-    if(!ev||ev.status==="cancelled"){gone.push(eid);continue}
+/* ---------- รวมทีละช่อง ----------
+   L.f = ค่าของแต่ละช่องตอน sync ครั้งล่าสุด (จุดที่สองฝั่งตรงกัน)
+   ฝั่งไหนแก้ช่องไหนจากจุดนั้นก็เก็บช่องนั้น · ถ้าแก้ช่องเดียวกันทั้งสองฝั่ง ใช้ค่าในแอป */
+function gcFields(k,x){return k==="t"?{title:x.t,date:x.due||"",time:x.time||"",dur:x.time?(x.dur||60):0,place:x.place||""}
+  :{title:x.name,date:x.date||""}}
+function gcItem(L){return L.k==="t"?tasks.find(x=>x.id===L.id):L.k==="e"?exams.find(x=>x.id===L.id):null}
+function gcBuild(L,x,eid){const ev=L.k==="t"?gcTaskEv(x):gcExamEv(x);ev.id=eid;return ev}
+function gcSet(L,x,key,v){
+  if(L.k==="t"){if(key==="title"){if(v)x.t=v}
+    else if(key==="date"){if(v&&x.due!==v){x.due=v;delete x.carried;delete x.origDue}}
+    else if(key==="time")x.time=v;else if(key==="dur"){if(v>0)x.dur=v;else delete x.dur}
+    else if(key==="place")x.place=v}
+  else{if(key==="title"){if(v)x.name=v}else if(key==="date"){if(v)x.date=v}}}
+/* ปฏิทิน → แอป (ทำก่อนส่ง เพื่อรู้ว่าอีกฝั่งแก้อะไรไปบ้าง) */
+function gcApplyPull(events){const map=new Map(events.map(e=>[e.id,e]));const gone=[];let edits=0;
+  for(const[eid,L]of Object.entries(gc.links)){const x=gcItem(L);if(!x)continue; /* ลบในแอปแล้ว → ขั้นส่งจะลบในปฏิทิน */
+    const ev=map.get(eid),localChanged=gcHash(gcBuild(L,x,eid))!==L.h;
+    /* ถูกลบในปฏิทิน: ถ้าแอปแก้งานนี้ไว้ระหว่างนั้น = เก็บงานไว้ แล้วสร้างอีเวนต์กลับ (ไม่ทิ้งของที่ผู้ใช้เพิ่งพิมพ์) */
+    if(!ev||ev.status==="cancelled"){if(!localChanged)gone.push(eid);continue}
     if(ev.updated===L.u)continue;
-    const f=gcFromEv(ev);let built=null;
-    if(L.k==="t"){const t=tasks.find(x=>x.id===L.id);if(t&&f.date){
-      if(f.title)t.t=f.title;
-      if(t.due!==f.date){t.due=f.date;delete t.carried;delete t.origDue}
-      t.time=f.time;t.place=f.place;if(f.time&&f.dur>0)t.dur=f.dur;else delete t.dur;built=gcTaskEv(t)}}
-    else if(L.k==="e"){const x=exams.find(e=>e.id===L.id);if(x&&f.date){if(f.title)x.name=f.title;x.date=f.date;built=gcExamEv(x)}}
-    if(built){built.id=eid;L.h=gcHash(built);edits++}
-    L.u=ev.updated}
+    const mine=gcFields(L.k,x),theirs=gcFromEv(ev),base=L.f;L.u=ev.updated;
+    if(!theirs.date)continue;
+    let changed=false;
+    for(const key of Object.keys(mine)){const r=theirs[key]==null?"":theirs[key];
+      const remoteCh=base?r!==base[key]:true,localCh=base?mine[key]!==base[key]:localChanged;
+      if(remoteCh&&!localCh&&r!==mine[key]){gcSet(L,x,key,r);changed=true}}
+    if(changed)edits++;
+    if(!localChanged){L.h=gcHash(gcBuild(L,x,eid));L.f=gcFields(L.k,x)}} /* แอปแก้ด้วย → ขั้นส่งจะอัปโหลดค่าที่รวมแล้ว */
   /* กันพลาด: หายพร้อมกันเกินครึ่ง (เช่นเปลี่ยนปฏิทิน/สคริปต์) → พักไว้ให้ผู้ใช้ยืนยันเอง */
   const n=Object.keys(gc.links).length;let removed=0;
   if(gone.length>5&&gone.length>n/2){gc.held=gone}
   else{gc.held=[];gone.forEach(eid=>{gcRemoveLocal(gc.links[eid]);delete gc.links[eid];removed++})}
   return{removed,edits}}
-let gcBusy=false,gcAgain=false,gcT=null;
+let gcBusy=false,gcAgain=false,gcT=null,gcMute=false;
 function gcSchedule(ms){if(!gcOn())return;clearTimeout(gcT);gcT=setTimeout(()=>gcSync(),ms==null?2500:ms)}
 async function gcSync(manual){if(!gcOn())return false;if(gcBusy){gcAgain=true;return false}
   if(!navigator.onLine){if(manual)toast("ออฟไลน์อยู่ — จะ sync ให้เมื่อกลับมาออนไลน์");return false}
   const auto=gcAllowAuto;gcAllowAuto=false;
   if(gcMode()==="oauth"&&!gcTok()){if(!(auto&&gcAutoRenew()))gcBanner();return false}
   gcBusy=true;let ok=false;
-  try{const items=gcItems(),ups=[],dels=[];
+  try{
+    /* 1) ดูปฏิทินก่อน แล้วรวมการแก้ของอีกฝั่งเข้าแอปทีละช่อง */
+    const pre=await gcPost({upserts:[],deletes:[]});
+    if(!pre||!pre.ok)throw new Error((pre&&pre.err)||"เชื่อมต่อไม่สำเร็จ");
+    const r=Array.isArray(pre.events)?gcApplyPull(pre.events):{removed:0,edits:0};
+    if(r.removed||r.edits){gcMute=true;try{saveTasks();saveExams()}finally{gcMute=false}renderTasks();renderExams()}
+    /* 2) ส่งสิ่งที่เปลี่ยนในแอป (รวมค่าที่เพิ่งรวมมา) */
+    const items=gcItems(),ups=[],dels=[];
     for(const[eid,it]of Object.entries(items)){it.ev.id=eid;it.h=gcHash(it.ev);const L=gc.links[eid];if(!L||L.h!==it.h)ups.push(it)}
     for(const eid of Object.keys(gc.links))if(!items[eid])dels.push(eid);
-    const res=await gcPost({upserts:ups.map(i=>i.ev),deletes:dels});
-    if(!res||!res.ok)throw new Error((res&&res.err)||"เชื่อมต่อไม่สำเร็จ");
-    const done=res.done||{},failed=Object.entries(res.failed||{});
-    ups.forEach(i=>{const u=done[i.ev.id];if(u&&u!=="deleted")gc.links[i.ev.id]={k:i.k,id:i.id,h:i.h,u}});
-    dels.forEach(eid=>{if(done[eid])delete gc.links[eid]});
-    let r={removed:0,edits:0};
-    if(Array.isArray(res.events))r=gcApplyPull(res.events,new Set(ups.map(i=>i.ev.id)));
+    let failed=[];
+    if(ups.length||dels.length){const res=await gcPost({upserts:ups.map(i=>i.ev),deletes:dels,pull:false});
+      if(!res||!res.ok)throw new Error((res&&res.err)||"เชื่อมต่อไม่สำเร็จ");
+      const done=res.done||{};failed=Object.entries(res.failed||{});
+      ups.forEach(i=>{const u=done[i.ev.id];if(u&&u!=="deleted")gc.links[i.ev.id]={k:i.k,id:i.id,h:i.h,u,f:i.f}});
+      dels.forEach(eid=>{if(done[eid])delete gc.links[eid]})}
     gc.last=Date.now();gc.err=failed.length?`ส่งไม่สำเร็จ ${failed.length} รายการ: ${failed[0][1]}`:"";saveGc();
-    if(r.removed||r.edits){saveTasks();saveExams();renderTasks();renderExams();
-      toast(`📅 จาก Google Calendar: ${r.removed?`ลบ ${r.removed}`:""}${r.removed&&r.edits?" · ":""}${r.edits?`แก้ ${r.edits}`:""} รายการ`)}
+    if(r.removed||r.edits)toast(`📅 จาก Google Calendar: ${r.removed?`ลบ ${r.removed}`:""}${r.removed&&r.edits?" · ":""}${r.edits?`แก้ ${r.edits}`:""} รายการ`);
     else if(manual)toast(ups.length||dels.length?`sync แล้ว ✓ (ส่ง ${ups.length+dels.length} รายการ)`:"sync แล้ว ✓ ตรงกันหมด");
     ok=true}
   catch(e){gc.err=e.name==="AbortError"?"หมดเวลารอ Apps Script":String(e.message||e);saveGc();if(e.auth)gcBanner();if(manual)toast("sync ไม่สำเร็จ: "+gc.err)}
   finally{gcBusy=false;if(gcAgain){gcAgain=false;gcSchedule(400)}}
   return ok}
-window.__sdGcHook=k=>{if(k==="sd_tasks"||k==="sd_exams"||k==="sd_projects")gcSchedule()};
+window.__sdGcHook=k=>{if(gcMute)return;if(k==="sd_tasks"||k==="sd_exams"||k==="sd_projects")gcSchedule()};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){gcAllowAuto=true;gcSchedule(300)}});
 window.addEventListener("online",()=>gcSchedule(300));
 setInterval(()=>{if(!document.hidden)gcSchedule(0)},120000);

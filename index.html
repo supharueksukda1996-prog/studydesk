@@ -427,7 +427,7 @@ a{color:inherit}
 .rankup p{font-size:.88rem;color:var(--ink-2);margin:0}
 .shprev{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;overflow:hidden;
   margin-bottom:13px;display:flex;justify-content:center}
-.shprev img{display:block;width:100%;max-width:290px;height:auto}
+.shprev img,.shprev canvas{display:block;width:100%;max-width:290px;height:auto}
 /* ===== ปฏิทินการฝึก + คำแนะนำน้ำหนัก ===== */
 .hmnav{display:flex;align-items:center;gap:8px;font-size:.84rem}
 .hmnav b{font-weight:600;min-width:104px;text-align:center}
@@ -1089,7 +1089,7 @@ body.lb-editing .nav{display:none}
 "use strict";
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const DAY=864e5;
-const APP_VER="v21";
+const APP_VER="v22";
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
   set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(window.__sdOnChange){try{window.__sdOnChange()}catch(e){}}}};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -3418,7 +3418,9 @@ function rowBlock(P,D,cfg,x,y,w,vs,ls,div){const n=D.rows.length,GAP=30;
 async function drawShareCard(date,bgImg,cfg){
   cfg=Object.assign(SHARE_CFG(),cfg||{});
   const W=1080,H=1920,D=cardData(date,cfg),AC=cfg.ac||"#fff",INK="#0F1319";
-  const c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
+  const q=cfg.q||1;
+  const c=document.createElement("canvas");c.width=Math.round(W*q);c.height=Math.round(H*q);
+  const g=c.getContext("2d");if(q!==1)g.scale(q,q);
   const P=cardPen(g,cfg);P.g=g;await waitFont(P.F);
   const cover=(img,blur)=>{const s=Math.max(W/img.width,H/img.height),w=img.width*s,h=img.height*s;
     if(blur)g.filter="blur("+blur+"px)";g.drawImage(img,(W-w)/2,(H-h)/2,w,h);g.filter="none"};
@@ -3437,11 +3439,12 @@ async function drawShareCard(date,bgImg,cfg){
   /* สติกเกอร์: ตัดเฉพาะส่วนที่วาด เหลือพื้นใสไว้แปะบนวิดีโอ */
   const pad=36,x=Math.max(0,lay.x-pad),y=Math.max(0,lay.y-pad);
   const w=Math.min(W-x,lay.w+pad*2),h=Math.min(H-y,lay.h+pad*2);
-  const s=document.createElement("canvas");s.width=Math.round(w);s.height=Math.round(h);
+  const s=document.createElement("canvas");s.width=Math.round(w*q);s.height=Math.round(h*q);
+  if(q!==1)s.getContext("2d").scale(q,q);
   const sg=s.getContext("2d");
   if(cfg.lay!=="bar"&&cfg.lay!=="glass"){sg.fillStyle="rgba(12,15,20,.56)";
-    sg.beginPath();sg.roundRect(0,0,s.width,s.height,40);sg.fill()}
-  sg.drawImage(c,x,y,w,h,0,0,w,h);return s}
+    sg.beginPath();sg.roundRect(0,0,w,h,40);sg.fill()}
+  sg.drawImage(c,x*q,y*q,w*q,h*q,0,0,w,h);return s}
 
 /* สีวงแหวน: ไล่จากสีหลักไป ±58° ให้เป็นชุดเดียวกัน (สีขาว/ดำใช้ชุดสำรอง) */
 function hex2hsl(x){x=x.replace("#","");if(x.length===3)x=x.split("").map(c=>c+c).join("");
@@ -3658,9 +3661,17 @@ function shareSheet(date){const st=sessionStats(date);
     <div class="chips" style="margin-top:8px"><button class="chip${cfg.foot?" on":""}" id="shFoot">แสดงยศ + เลเวล</button></div>
     <button class="photobtn" id="shSticker" style="margin-top:14px">🎬 บันทึกสติกเกอร์พื้นใส (ไว้แปะวิดีโอ)</button>
     <div class="row2"><button class="cancel" id="mCancel">ปิด</button><button class="save" id="shGo">แชร์ / บันทึก</button></div>`,"big");
-  const draw=async()=>{cv=await drawShareCard(date,bg,cfg);
+  let busy=false,again=0;
+  const paint=async q=>{const c=await drawShareCard(date,bg,Object.assign({},cfg,{q:q}));
     const box=$("#shPrev");if(!box)return;
-    box.innerHTML=`<img src="${cv.toDataURL("image/png")}" alt="การ์ดผลการฝึก">`};
+    c.setAttribute("role","img");c.setAttribute("aria-label","การ์ดผลการฝึก");
+    box.replaceChildren(c);if(q===1)cv=c};
+  /* ลากแถบสี = วาดย่อให้ลื่น ปล่อยนิ้วค่อยวาดเต็ม · เฟรมที่ค้างอยู่จะถูกทิ้ง เหลือค่าล่าสุดค่าเดียว */
+  const draw=async(q)=>{q=q||1;
+    if(busy){again=q;return}
+    busy=true;
+    try{await paint(q)}finally{busy=false;
+      if(again){const nx=again;again=0;draw(nx)}}};
   const save=()=>store.set("sd_share_cfg",cfg);
   draw();
   const pick=(id,key)=>{const w=$("#"+id);if(!w)return;
@@ -3672,7 +3683,9 @@ function shareSheet(date){const st=sessionStats(date);
     x.classList.toggle("on",(x.dataset.v||"").toLowerCase()===cfg.ac.toLowerCase()));
   $("#shSw").onclick=e=>{const b=e.target.closest(".sw");if(!b)return;
     cfg.ac=b.dataset.v;save();markSw();draw()};
-  $("#shHue").oninput=e=>{cfg.ac=hsl2hex(+e.target.value,.82,.62);save();markSw();draw()};
+  const hue=$("#shHue");
+  hue.oninput=e=>{cfg.ac=hsl2hex(+e.target.value,.82,.62);markSw();draw(.4)};
+  hue.onchange=e=>{cfg.ac=hsl2hex(+e.target.value,.82,.62);save();markSw();draw(1)};
   $("#shFoot").onclick=e=>{cfg.foot=cfg.foot?0:1;save();
     e.currentTarget.classList.toggle("on",!!cfg.foot);draw()};
   $("#shName").onchange=e=>{store.set("sd_share_name",e.target.value.trim());draw()};
@@ -3688,7 +3701,8 @@ function shareSheet(date){const st=sessionStats(date);
     const a=document.createElement("a");a.href=URL.createObjectURL(b);
     a.download=name;document.body.appendChild(a);a.click();
     setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},400);toast(msg)},"image/png");
-  $("#shGo").onclick=()=>{if(cv)out(cv,"studydesk-"+date+".png","บันทึกรูปแล้ว · หรือกดค้างที่รูปด้านบนเพื่อเซฟ")};
+  $("#shGo").onclick=async()=>{const c=await drawShareCard(date,bg,Object.assign({},cfg,{q:1}));
+    cv=c;out(c,"studydesk-"+date+".png","บันทึกรูปแล้ว · หรือกดค้างที่รูปด้านบนเพื่อเซฟ")};
   $("#shSticker").onclick=async()=>{const s=await drawShareCard(date,null,Object.assign({},cfg,{sticker:1}));
     out(s,"studydesk-sticker-"+date+".png","บันทึกสติกเกอร์แล้ว · เปิด IG Story → เพิ่มรูปจากคลัง แล้วลากวางบนวิดีโอได้เลย")}}
 

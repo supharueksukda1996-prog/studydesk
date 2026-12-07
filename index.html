@@ -490,7 +490,7 @@ a{color:inherit}
 .bigadd{width:100%;padding:15px;border-radius:var(--radius-sm);border:none;background:var(--ink);color:var(--surface);
   font-size:1rem;font-weight:700;box-shadow:var(--shadow);margin:12px 0 10px}
 .bigadd:active{transform:scale(.99)}
-.bigadd.ghost{background:var(--surface);color:var(--ink);border:1.5px solid var(--line-2);margin:2px 0 4px;
+.bigadd.ghost{background:var(--surface);color:var(--ink);border:1.5px solid var(--line-2);margin:2px 0 10px;
   display:flex;align-items:center;justify-content:center;gap:9px}
 .bigadd.ghost svg{width:20px;height:20px;flex:none}
 /* คลังท่าแบบเรียบ — แตะทั้งแถวเพื่อเปิดรายละเอียด */
@@ -998,9 +998,9 @@ body.lb-editing .nav{display:none}
           <button class="viewtog" id="wCfg" aria-label="ตั้งค่าการออกกำลังกาย" title="ตั้งค่า">⚙</button>
         </div>
         <button class="bigadd" id="wAdd">＋ บันทึกท่าออกกำลังกาย</button>
+        <button class="bigadd ghost" id="wShare" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M8 8l4-4 4 4M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>แชร์ผลการฝึกวันนี้</button>
         <div class="chips" id="wSuggest"></div>
         <div class="wlist" id="wDayList"></div>
-        <button class="bigadd ghost" id="wShare" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M8 8l4-4 4 4M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>แชร์ผลการฝึกวันนี้</button>
       </div>
       <div class="lb" data-block="wlevel" data-core="0">
         <div class="eyebrow">ยศยิม · Level</div>
@@ -1081,7 +1081,7 @@ body.lb-editing .nav{display:none}
 "use strict";
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const DAY=864e5;
-const APP_VER="v18";
+const APP_VER="v19";
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
   set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(window.__sdOnChange){try{window.__sdOnChange()}catch(e){}}}};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);

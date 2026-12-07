@@ -490,6 +490,9 @@ a{color:inherit}
 .bigadd{width:100%;padding:15px;border-radius:var(--radius-sm);border:none;background:var(--ink);color:var(--surface);
   font-size:1rem;font-weight:700;box-shadow:var(--shadow);margin:12px 0 10px}
 .bigadd:active{transform:scale(.99)}
+.bigadd.ghost{background:var(--surface);color:var(--ink);border:1.5px solid var(--line-2);margin:2px 0 4px;
+  display:flex;align-items:center;justify-content:center;gap:9px}
+.bigadd.ghost svg{width:20px;height:20px;flex:none}
 /* คลังท่าแบบเรียบ — แตะทั้งแถวเพื่อเปิดรายละเอียด */
 .exlist{display:flex;flex-direction:column;gap:7px;margin-top:4px}
 .exmin{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:12px 13px;border-radius:var(--radius-sm);
@@ -992,12 +995,12 @@ body.lb-editing .nav{display:none}
             <button class="arrow" id="wNext" aria-label="วันถัดไป">›</button>
           </div>
           <button class="today-btn" id="wToday">วันนี้</button>
-          <button class="viewtog" id="wShare" aria-label="แชร์ผลการฝึกวันนี้" title="แชร์">📤</button>
           <button class="viewtog" id="wCfg" aria-label="ตั้งค่าการออกกำลังกาย" title="ตั้งค่า">⚙</button>
         </div>
         <button class="bigadd" id="wAdd">＋ บันทึกท่าออกกำลังกาย</button>
         <div class="chips" id="wSuggest"></div>
         <div class="wlist" id="wDayList"></div>
+        <button class="bigadd ghost" id="wShare" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M8 8l4-4 4 4M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>แชร์ผลการฝึกวันนี้</button>
       </div>
       <div class="lb" data-block="wlevel" data-core="0">
         <div class="eyebrow">ยศยิม · Level</div>
@@ -2364,8 +2367,7 @@ function renderWDayLabel(){const diff=Math.round((new Date(wDay+"T00:00")-new Da
     new Date(wDay+"T00:00").toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"});
   $("#wLabel").textContent=t+" ▾"}
 function renderWDay(){renderWDayLabel();
-  const sh=$("#wShare");if(sh){const has=wlogs.some(l=>l.date===wDay);
-    sh.style.opacity=has?"":".4"}
+  const sh=$("#wShare");if(sh)sh.hidden=!wlogs.some(l=>l.date===wDay);
   /* ชิป = ท่าที่เพิ่งทำ แตะครั้งเดียวบันทึกซ้ำ (ท่าที่ยังไม่เคยทำอยู่ในปุ่มเลือกท่าแทน) */
   const sg=$("#wSuggest");sg.innerHTML="";
   const recent=exercises.filter(e=>lastLog(e.id))

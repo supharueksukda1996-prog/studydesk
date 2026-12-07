@@ -392,6 +392,39 @@ a{color:inherit}
 .achcard .hdel{flex:none;border:none;background:none;color:var(--ink-3);font-size:.95rem;opacity:.5}
 
 /* ===== workout · ออกกำลังกาย ===== */
+/* ===== เลเวล · ยศยิม ===== */
+.lvlcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:16px 17px;margin-top:4px}
+.lvltop{display:flex;align-items:center;gap:15px}
+.badge{flex:none;display:block}
+.lvltop .badge{filter:drop-shadow(0 5px 12px rgba(20,28,45,.2))}
+.lvlinfo{flex:1;min-width:0}
+.lvlinfo .rk{font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--ink-3)}
+.lvlinfo .rn{font-family:"Fraunces",Georgia,serif;font-size:1.32rem;font-weight:600;line-height:1.15;margin-top:3px}
+.lvlinfo .rx{font-size:.76rem;color:var(--ink-3);margin-top:4px}
+.xpbar{height:9px;border-radius:6px;background:var(--surface-2);overflow:hidden;margin-top:14px}
+.xpbar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--gold),var(--rose));transition:width .5s}
+.lvlnext{font-size:.76rem;color:var(--ink-2);margin-top:8px}
+.lvlnext b{font-family:"IBM Plex Mono",monospace;font-weight:600}
+.lvlrow{display:flex;align-items:center;gap:11px;margin-top:14px;padding-top:13px;border-top:1px dashed var(--line-2)}
+.lvlrow .ov{flex:none;font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:1rem}
+.lvlrow .obar{flex:1;height:7px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.lvlrow .obar i{display:block;height:100%;border-radius:5px;background:var(--teal)}
+.lvlrow .os{flex:none;font-size:.72rem;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.lvlbtn{width:100%;margin-top:13px;padding:11px;border-radius:11px;border:1px dashed var(--line-2);
+  background:none;color:var(--ink-2);font-size:.83rem;font-weight:600}
+.rkgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rkitem{display:flex;align-items:center;gap:10px;padding:10px;border-radius:13px;background:var(--surface-2);border:1px solid var(--line)}
+.rkitem.on{background:var(--gold-soft);border-color:var(--gold)}
+.rkitem.off .badge{filter:grayscale(1);opacity:.38}
+.rkitem .ri{flex:1;min-width:0}
+.rkitem .ri b{display:block;font-size:.83rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rkitem .ri span{display:block;font-size:.68rem;color:var(--ink-3);font-variant-numeric:tabular-nums;margin-top:2px}
+.rankup{text-align:center;padding:8px 0 2px;display:flex;flex-direction:column;align-items:center}
+.rankup .badge{filter:drop-shadow(0 8px 20px rgba(20,28,45,.25));animation:pop .55s cubic-bezier(.2,.9,.3,1.5)}
+@keyframes pop{from{transform:scale(.35) rotate(-14deg);opacity:0}to{transform:none;opacity:1}}
+.rankup h4{font-family:"Fraunces",Georgia,serif;font-size:1.55rem;margin:14px 0 4px;font-weight:600}
+.rankup p{font-size:.88rem;color:var(--ink-2);margin:0}
 /* ===== workout v2 — โปรแกรมเด่น · คลังท่าเรียบ · ตัวเลือกท่าพร้อมวิธีทำ ===== */
 /* การ์ดโปรแกรมฝึก */
 .rtgrid{display:flex;flex-direction:column;gap:10px;margin-top:4px}
@@ -930,6 +963,10 @@ body.lb-editing .nav{display:none}
         <div class="chips" id="wSuggest"></div>
         <div class="wlist" id="wDayList"></div>
       </div>
+      <div class="lb" data-block="wlevel" data-core="0">
+        <div class="eyebrow">ยศยิม · Level</div>
+        <div id="wLevel"></div>
+      </div>
       <div class="lb" data-block="wstats" data-core="0">
         <div class="eyebrow">สรุป 7 วันล่าสุด</div>
         <div class="wsum" id="wStats"></div>
@@ -1131,16 +1168,16 @@ const LB_DEFS={
     {id:"trend",nm:"กราฟรายวัน",ic:"📈"},{id:"categories",nm:"ตามหมวด",ic:"🏷️"},
     {id:"transactions",nm:"รายการล่าสุด",ic:"🧾"}],
   workout:[{id:"wroutine",nm:"โปรแกรมฝึก",ic:"🗂️"},{id:"wlog",nm:"บันทึกรายวัน",ic:"📝",core:1},
-    {id:"wstats",nm:"สรุป 7 วัน",ic:"📊"},
+    {id:"wlevel",nm:"ยศยิม & เลเวล",ic:"🏅"},{id:"wstats",nm:"สรุป 7 วัน",ic:"📊"},
     {id:"wprogress",nm:"กราฟความก้าวหน้า",ic:"📈"},{id:"wvolume",nm:"ปริมาณต่อสัปดาห์",ic:"🗓️"},
     {id:"wex",nm:"คลังท่า",ic:"🏋️"},{id:"wbody",nm:"น้ำหนักตัว",ic:"⚖️"}]
 };
 const LB_CONT={today:"#v-today",focus:"#v-focus .focuswrap",habits:"#v-habits",money:"#v-money",workout:"#v-workout"};
 /* จัดลำดับบล็อกหน้า Workout ใหม่ครั้งเดียวตามดีไซน์ใหม่ (ย้ายเองทีหลังได้ ค่าซ่อน/แสดงเดิมคงไว้) */
-if(!store.get("sd_mig_wlay")){const all=store.get("sd_layout",{})||{};
+if(!store.get("sd_mig_wlay2")){const all=store.get("sd_layout",{})||{};
   if(all.workout){const vis={};all.workout.forEach(x=>{vis[x.id]=x.vis!==false});
     all.workout=LB_DEFS.workout.map(b=>({id:b.id,vis:vis[b.id]!==false}));store.set("sd_layout",all)}
-  store.set("sd_mig_wlay",1)}
+  store.set("sd_mig_wlay2",1)}
 const lbDef=(view,id)=>LB_DEFS[view].find(b=>b.id===id)||{};
 /* merge saved layout with defs so blocks added in future updates auto-appear (never lose data) */
 function lbLayout(view){const def=LB_DEFS[view],saved=(store.get("sd_layout",{})||{})[view];
@@ -2272,7 +2309,7 @@ function lineChart(pts,unit,compact){
   return `<div class="lchart${compact?" mini":""}"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img"
     aria-label="กราฟความก้าวหน้า ${esc(unit||"")}">${grid}${yl}<path class="ar" d="${area}"/><path class="ln" d="${line}"/>${dots}${xl}</svg></div>`}
 
-function renderWorkout(){renderWDay();renderRoutines();renderWStats();renderWProgress();renderWVolume();renderWEx();renderWBody()}
+function renderWorkout(){renderWDay();renderRoutines();renderLevel();renderWStats();renderWProgress();renderWVolume();renderWEx();renderWBody()}
 function renderWDayLabel(){const diff=Math.round((new Date(wDay+"T00:00")-new Date(todayKey()+"T00:00"))/DAY);
   const t=diff===0?"วันนี้":diff===1?"พรุ่งนี้":diff===-1?"เมื่อวาน":
     new Date(wDay+"T00:00").toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"});
@@ -2598,6 +2635,7 @@ function logSheet(log,exIdPre){
   $("#mCancel").onclick=closeSheet;
   $("#mSave").onclick=()=>{const clean=sets.map(s=>normSet(kind,s)).filter(Boolean);
     if(!clean.length){toast("กรอกตัวเลขอย่างน้อย 1 เซ็ตก่อนนะครับ");return}
+    const tier0=gymTierOf(xpTotal());
     const date=$("#wlDate").value||wDay,note=$("#wlNote").value.trim();
     let saved;
     if(editing){log.sets=clean;log.date=date;log.note=note;saved=log}
@@ -2607,7 +2645,8 @@ function logSheet(log,exIdPre){
     if(wHabitLink){const h=habits.find(x=>x.id===wHabitLink);
       if(h&&!h.log[date]){h.log[date]=true;saveHabits();renderHabits();renderTodayHabits()}}
     closeSheet();renderWorkout();
-    toast(isPR(saved)?"🏆 สถิติใหม่! บันทึกแล้ว":"บันทึกแล้ว ✓")}}
+    toast(isPR(saved)?"🏆 สถิติใหม่! บันทึกแล้ว":"บันทึกแล้ว ✓");
+    maybeRankUp(tier0)}}
 
 function workoutSettings(){openSheet(`<h3>ตั้งค่าการออกกำลังกาย</h3>
   <div class="togrow"><span>แสดงแท็บนี้ในแอป<small>ปิดแล้วข้อมูลยังอยู่ครบ · เปิดกลับที่ 👤 → แถบล่าง</small></span>
@@ -2976,6 +3015,126 @@ function mergeExercise(e){const others=exercises.filter(x=>x.id!==e.id);
     L.appendChild(b)});
   $("#mCancel").onclick=closeSheet}
 
+
+/* ===== XP · เลเวลรวม · ยศยิม (เฟสแรก: นับจากการออกกำลังกายก่อน) =====
+   XP คำนวณจากข้อมูลจริงทุกครั้ง ไม่ได้เก็บแยก — แก้หรือลบบันทึกแล้วแต้มตรงเสมอ
+   เปิดแหล่ง XP อื่น (งาน/โฟกัส/นิสัย) เพิ่มทีหลังได้ที่ XP_RULES */
+const RANKS=[
+  {n:"มนุษย์ถั่วงอก",xp:0,c:"#9AA3B2",em:"sprout",q:"ทุกตำนานเริ่มจากศูนย์"},
+  {n:"ไม้จิ้มฟัน",xp:150,c:"#7C8698",em:"pick",q:"ผอมแต่เริ่มมีลาย"},
+  {n:"หมูเด้ง",xp:400,c:"#E5899F",em:"pig",q:"เด้งได้ แปลว่ามีมวล"},
+  {n:"เริ่มมีพุงกล้าม",xp:800,c:"#C07C3A",em:"dumbbell",q:"เกร็งแล้วเห็นเส้นแล้วนะ"},
+  {n:"พี่เบิ้มแถวบ้าน",xp:1400,c:"#2E8B57",em:"biceps",q:"เดินผ่านแล้วคนหลบ"},
+  {n:"ไอ้หนุ่มเหล็กไหล",xp:2200,c:"#3F6FD6",em:"chain",q:"เหล็กในยิมเริ่มกลัว"},
+  {n:"ร่างทอง",xp:3300,c:"#8A5FD0",em:"torso",q:"สัดส่วนเริ่มเป็นรูปตัว V"},
+  {n:"ตู้เย็นเดินได้",xp:4800,c:"#C98A12",em:"fridge",q:"กว้างจนต้องเดินตะแคงเข้าประตู"},
+  {n:"ภูเขาเคลื่อนที่",xp:6800,c:"#C4453B",em:"mountain",q:"ยืนบังแดดให้เพื่อนได้ทั้งทีม"},
+  {n:"ยกโลกทั้งใบ",xp:9500,c:"#12897E",em:"globe",q:"ขั้นสุดท้าย เหลือแค่โลกให้ยก"}];
+const EMBLEM={
+  sprout:c=>`<path d="M32 47V27" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M32 32c-8 0-12-4-12-10 7 0 11 3 12 10z" fill="#fff" opacity=".95"/>
+    <path d="M32 29c8 0 12-4 12-10-7 0-11 3-12 10z" fill="#fff" opacity=".75"/>`,
+  pick:c=>`<path d="M17 47l4.5-1.5L45 22l-2.5-2.5L19 43z" fill="#fff"/>
+    <path d="M45 22l3-3-2.5-2.5-3 3z" fill="#fff" opacity=".85"/>
+    <circle cx="51" cy="14" r="2.2" fill="#fff" opacity=".75"/>`,
+  pig:c=>`<circle cx="32" cy="35" r="13" fill="#fff" opacity=".96"/>
+    <path d="M21 27l-2-8 9 4z" fill="#fff"/><path d="M43 27l2-8-9 4z" fill="#fff"/>
+    <ellipse cx="32" cy="38" rx="6" ry="4.4" fill="${c}" opacity=".5"/>
+    <circle cx="30" cy="38" r="1.2" fill="${c}"/><circle cx="34" cy="38" r="1.2" fill="${c}"/>
+    <circle cx="26" cy="31" r="1.4" fill="${c}"/><circle cx="38" cy="31" r="1.4" fill="${c}"/>`,
+  dumbbell:c=>`<rect x="26" y="29" width="12" height="6" rx="2" fill="#fff"/>
+    <rect x="18" y="23" width="7" height="18" rx="2.6" fill="#fff"/><rect x="39" y="23" width="7" height="18" rx="2.6" fill="#fff"/>
+    <rect x="12" y="28" width="4.5" height="8" rx="1.8" fill="#fff" opacity=".8"/>
+    <rect x="47.5" y="28" width="4.5" height="8" rx="1.8" fill="#fff" opacity=".8"/>`,
+  biceps:c=>`<rect x="15" y="31" width="26" height="11" rx="5.5" fill="#fff"/>
+    <rect x="33" y="15" width="11" height="23" rx="5.5" fill="#fff"/>
+    <circle cx="27" cy="29" r="8.5" fill="#fff"/>
+    <rect x="32" y="11" width="13" height="9.5" rx="4" fill="#fff"/>
+    <path d="M23 29c2-2 5-2 7 0" stroke="${c}" stroke-width="1.6" fill="none" opacity=".4" stroke-linecap="round"/>`,
+  chain:c=>`<rect x="14" y="25" width="22" height="14" rx="7" fill="none" stroke="#fff" stroke-width="3.4"/>
+    <rect x="28" y="25" width="22" height="14" rx="7" fill="none" stroke="#fff" stroke-width="3.4"/>`,
+  torso:c=>`<path d="M22 18h20a4 4 0 0 1 4 4l-4 11c-1 7-3 11-10 15-7-4-9-8-10-15l-4-11a4 4 0 0 1 4-4z" fill="#fff"/>
+    <path d="M32 23v22" stroke="${c}" stroke-width="2.2" opacity=".38"/>
+    <path d="M24 30h16" stroke="${c}" stroke-width="2" opacity=".28"/>
+    <path d="M26 37h12" stroke="${c}" stroke-width="1.8" opacity=".22"/>`,
+  fridge:c=>`<rect x="22" y="13" width="20" height="36" rx="4.5" fill="#fff"/>
+    <rect x="22" y="26" width="20" height="2.4" fill="${c}" opacity=".7"/>
+    <rect x="36.5" y="18" width="2.6" height="6" rx="1.3" fill="${c}" opacity=".7"/>
+    <rect x="36.5" y="31" width="2.6" height="8" rx="1.3" fill="${c}" opacity=".7"/>
+    <path d="M26 49v3M38 49v3" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/>`,
+  mountain:c=>`<path d="M11 45l15-23 8 12 6-8 13 19z" fill="#fff"/>
+    <path d="M26 22l5.5 8.5h-11z" fill="${c}" opacity=".35"/>`,
+  globe:c=>`<circle cx="32" cy="37" r="12.5" fill="none" stroke="#fff" stroke-width="2.6"/>
+    <path d="M19.5 37h25M32 24.5c6 6 6 19 0 25-6-6-6-19 0-25" stroke="#fff" stroke-width="1.8" fill="none"/>
+    <rect x="18" y="14" width="28" height="4.2" rx="2.1" fill="#fff"/>
+    <rect x="13" y="10" width="5" height="12" rx="2" fill="#fff"/><rect x="46" y="10" width="5" height="12" rx="2" fill="#fff"/>`};
+let badgeSeq=0;
+function rankBadge(i,size){const r=RANKS[i]||RANKS[0],g="bg"+(++badgeSeq);
+  return `<svg class="badge" viewBox="0 0 64 64" width="${size}" height="${size}" aria-hidden="true">
+    <defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient></defs>
+    <circle cx="32" cy="32" r="30" fill="${r.c}"/><circle cx="32" cy="32" r="30" fill="url(#${g})"/>
+    <circle cx="32" cy="32" r="30" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="2"/>
+    <circle cx="32" cy="32" r="25" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.1" stroke-dasharray="2 3.4"/>
+    ${(EMBLEM[r.em]||EMBLEM.sprout)(r.c)}</svg>`}
+
+/* 1 วันที่ไปฝึก = 20 · เซ็ตละ 2 (สูงสุด 40/วัน) · ทำลายสถิติ 25 · ปิดครบทั้งโปรแกรม 30 */
+function xpByDay(){const by={};
+  wlogs.forEach(l=>{const o=by[l.date]=by[l.date]||{sets:0,pr:0};
+    o.sets+=(l.sets||[]).length;if(isPR(l))o.pr++});
+  const out={};
+  Object.keys(by).forEach(d=>{const o=by[d];out[d]=20+Math.min(40,o.sets*2)+o.pr*25});
+  routines.forEach(r=>{const ids=(r.exIds||[]).filter(id=>exercises.some(e=>e.id===id));
+    if(!ids.length)return;const seen={};
+    wlogs.forEach(l=>{if(ids.includes(l.exId))(seen[l.date]=seen[l.date]||{})[l.exId]=1});
+    Object.keys(seen).forEach(d=>{if(Object.keys(seen[d]).length>=ids.length)out[d]=(out[d]||0)+30})});
+  return out}
+const xpTotal=()=>{const b=xpByDay();return Object.keys(b).reduce((a,d)=>a+b[d],0)};
+const xpOn=d=>xpByDay()[d]||0;
+const gymTierOf=xp=>{let t=0;RANKS.forEach((r,i)=>{if(xp>=r.xp)t=i});return t};
+/* เลเวลรวม: เลเวล n ใช้ 100 + 50(n−1) แต้ม สะสมไปเรื่อย ๆ ไม่มีเพดาน */
+function levelOf(xp){let n=1,need=100,acc=0;
+  while(xp>=acc+need){acc+=need;n++;need=100+50*(n-1)}
+  return{n:n,inLv:xp-acc,need:need}}
+
+function renderLevel(){const box=$("#wLevel");if(!box)return;
+  const xp=xpTotal(),t=gymTierOf(xp),r=RANKS[t],nx=RANKS[t+1],L=levelOf(xp);
+  const pct=nx?Math.min(100,Math.round((xp-r.xp)/(nx.xp-r.xp)*100)):100;
+  box.innerHTML=`<div class="lvlcard">
+    <div class="lvltop">${rankBadge(t,74)}
+      <div class="lvlinfo"><div class="rk">ยศยิม · ขั้นที่ ${t+1}/10</div>
+        <div class="rn">${esc(r.n)}</div>
+        <div class="rx">${esc(r.q)}</div></div></div>
+    <div class="xpbar"><i style="width:${pct}%"></i></div>
+    <div class="lvlnext">${nx?`อีก <b>${esc(n1(nx.xp-xp))} XP</b> → ${esc(nx.n)}`:"ขั้นสูงสุดแล้ว — ไม่มีใครยกได้มากกว่านี้ 🌍"}</div>
+    <div class="lvlrow"><span class="ov">Lv.${L.n}</span>
+      <span class="obar"><i style="width:${Math.round(L.inLv/L.need*100)}%"></i></span>
+      <span class="os">${esc(n1(L.inLv))}/${esc(n1(L.need))} XP</span></div>
+    <div class="lvlnext">เลเวลรวมทั้งแอป · ตอนนี้นับจากการออกกำลังกายก่อน (XP สะสม ${esc(n1(xp))})</div>
+    <button class="lvlbtn" id="lvlAll">🏅 ดูยศทั้ง 10 ขั้น</button></div>`;
+  $("#lvlAll").onclick=rankSheet}
+function rankSheet(){const xp=xpTotal(),cur=gymTierOf(xp);
+  openSheet(`<h3>เส้นทางนักกล้าม 10 ขั้น</h3>
+    <div class="hintline">XP สะสมตอนนี้ <b>${esc(n1(xp))}</b> · ได้ XP จากการบันทึกการฝึก ทำลายสถิติ และปิดโปรแกรมครบ</div>
+    <div class="rkgrid">${RANKS.map((r,i)=>`<div class="rkitem ${i===cur?"on":i<cur?"":"off"}">
+      ${rankBadge(i,44)}<span class="ri"><b>${esc(r.n)}</b><span>${i<=cur?(i===cur?"ขั้นปัจจุบัน":"ผ่านแล้ว ✓"):esc(n1(r.xp))+" XP"}</span></span></div>`).join("")}</div>
+    <div class="hintline" style="margin-top:14px">กติกา XP: ไปฝึก 1 วัน +20 · เซ็ตละ +2 (สูงสุด 40/วัน) · ทำลายสถิติ +25 · ปิดครบทั้งโปรแกรมในวันเดียว +30</div>
+    <div class="row2"><button class="cancel" id="mCancel">ปิด</button></div>`,"big");
+  $("#mCancel").onclick=closeSheet}
+/* เรียกหลังบันทึกเสร็จ — ถ้าข้ามขั้นก็ฉลองให้ */
+function maybeRankUp(before){const t=gymTierOf(xpTotal());
+  if(t<=before)return false;const r=RANKS[t];
+  setTimeout(()=>{try{$("#toast").classList.remove("on")}catch(e){}
+    openSheet(`<div class="rankup">${rankBadge(t,120)}
+      <h4>${esc(r.n)}</h4><p>เลื่อนขั้นเป็นขั้นที่ ${t+1}/10 แล้ว!</p>
+      <p style="margin-top:6px;color:var(--ink-3)">“${esc(r.q)}”</p></div>
+    <div class="row2" style="margin-top:18px"><button class="save" id="mCancel">เยี่ยม!</button></div>`);
+    $("#mCancel").onclick=closeSheet;
+    try{navigator.vibrate&&navigator.vibrate([90,60,90,60,160])}catch(e){}
+    if(soundOn)beep()},420);
+  return true}
+
 /* ---- โปรแกรมฝึก (routines) · sd_wroutines:[{id,name,exIds}] ---- */
 const ROUTINE_PRESETS=[
   {n:"Push day",ex:["เบนช์เพรส","โอเวอร์เฮดเพรส","ดิพ","ไตรเซ็ปเพรสดาวน์"]},
@@ -3050,12 +3209,14 @@ function routineSheet(r){const ids=r.exIds||[],done=rtDone(r);
     row.querySelector(".nm").onclick=()=>{closeSheet();logSheet(lg,id)};
     box.appendChild(row)});
   const all=$("#rtAll");
-  if(all)all.onclick=()=>{rest.forEach(id=>{const prev=lastLog(id);
+  if(all)all.onclick=()=>{const tier0=gymTierOf(xpTotal());
+    rest.forEach(id=>{const prev=lastLog(id);
       wlogs.push({id:uid(),exId:id,date:wDay,sets:(prev.sets||[]).map(x=>Object.assign({},x)),note:""})});
     saveWlogs();
     if(wHabitLink){const h=habits.find(x=>x.id===wHabitLink);
       if(h&&!h.log[wDay]){h.log[wDay]=true;saveHabits();renderHabits();renderTodayHabits()}}
-    closeSheet();renderWorkout();toast(`ลงบันทึก ${rest.length} ท่าแล้ว ✓ แตะการ์ดเพื่อแก้ตัวเลข`)};
+    closeSheet();renderWorkout();toast(`ลงบันทึก ${rest.length} ท่าแล้ว ✓ แตะการ์ดเพื่อแก้ตัวเลข`);
+    maybeRankUp(tier0)};
   $("#rtEdit").onclick=()=>{closeSheet();routineEditor(r)};
   $("#mCancel").onclick=closeSheet}
 function routineEditor(r){const edit=!!r;let ids=(r&&r.exIds?r.exIds.slice():[]).filter(id=>exercises.some(e=>e.id===id));

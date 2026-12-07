@@ -1089,7 +1089,7 @@ body.lb-editing .nav{display:none}
 "use strict";
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const DAY=864e5;
-const APP_VER="v20";
+const APP_VER="v21";
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
   set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(window.__sdOnChange){try{window.__sdOnChange()}catch(e){}}}};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -3310,7 +3310,8 @@ function suggestHTML(ex,skipDate){const sg=suggestNext(ex,skipDate);if(!sg)retur
 const shareName=()=>store.get("sd_share_name","");
 const SHARE_CFG=()=>Object.assign({lay:"frame",pos:"mid",ac:"#FFFFFF",font:"def",lang:"th",foot:1},
   store.get("sd_share_cfg",{}));
-const SHARE_LAYS=[["frame","กรอบเส้น"],["bar","แถบล่าง"],["float","ตัวเลขลอย"],["glass","การ์ดกระจก"],["row","แถวเดียว"]];
+const SHARE_LAYS=[["frame","กรอบเส้น"],["rings","3 วง"],["rail","แถบข้าง"],["splits","แท่งรายท่า"],
+  ["bar","แถบล่าง"],["float","ตัวเลขลอย"],["glass","การ์ดกระจก"],["row","แถวเดียว"]];
 const SHARE_SW=["#FFFFFF","#0F1319","#FC5200","#E9B44C","#5BE0B6","#39B2FF","#8A7CFF","#FF5C8A","#2E8B57","#FFD166"];
 const FONTS={
   def:{nm:"ค่าเริ่มต้น",f:'"Public Sans",system-ui,-apple-system,sans-serif',hv:"800",md:"600",g:""},
@@ -3323,9 +3324,9 @@ const hsl2hex=(h,s,l)=>{const a=s*Math.min(l,1-l);
     return Math.round(255*c).toString(16).padStart(2,"0")};
   return "#"+f(0)+f(8)+f(4)};
 const CT={
-  th:{vol:"ยกรวม",dist:"ระยะทาง",time:"เวลา",reps:"จำนวนครั้ง",ex:"ท่า",sets:"เซ็ต",pr:"สถิติใหม่",
+  th:{vol:"ยกรวม",dist:"ระยะทาง",time:"เวลา",reps:"จำนวนครั้ง",ex:"ท่า",sets:"เซ็ต",pr:"สถิติใหม่",splits:"รายท่าวันนี้",
     min:"นาที",sec:"วินาที",km:"กม.",rp:"ครั้ง",lv:"Lv.",more:n=>"และอีก "+n+" ท่า"},
-  en:{vol:"Volume",dist:"Distance",time:"Time",reps:"Reps",ex:"Exercises",sets:"Sets",pr:"New PR",
+  en:{vol:"Volume",dist:"Distance",time:"Time",reps:"Reps",ex:"Exercises",sets:"Sets",pr:"New PR",splits:"SPLITS",
     min:"min",sec:"s",km:"km",rp:"reps",lv:"Lv.",more:n=>"+"+n+" more"}};
 let cardFontsAdded=false;
 function addCardFonts(){if(cardFontsAdded)return;cardFontsAdded=true;
@@ -3365,9 +3366,10 @@ function cardData(date,cfg){
   rows.push([T.ex,st.n+""]);rows.push([T.sets,st.sets+""]);
   const d=new Date(date+"T00:00"),loc=cfg.lang==="en"?"en-US":"th-TH";
   const nm=shareName();
-  return{st:st,T:T,rows:rows.slice(0,4),
+  const ds=d.toLocaleDateString(loc,{day:"numeric",month:"long",year:"numeric"});
+  return{st:st,T:T,date:date,d:ds,rows:rows.slice(0,4),
     prs:st.prs.map(p=>p.name+" · "+prText(p.log,T)),
-    cap:d.toLocaleDateString(loc,{day:"numeric",month:"long",year:"numeric"})+(st.rt?" · "+st.rt:""),
+    cap:ds+(st.rt?" · "+st.rt:""),
     foot:(cfg.foot?RANKS[gymTierOf(xp)].n+" · "+T.lv+L.n+(nm?" · "+nm:""):nm)}}
 
 function fileToImg(file){return new Promise(res=>{compressImage(file,1400,.85).then(d=>{
@@ -3381,6 +3383,8 @@ function cardPen(g,cfg){const F=FONTS[cfg.font]||FONTS.def;
       this.mnx=Math.min(this.mnx===undefined?9e9:this.mnx,x0);this.mx=Math.max(this.mx||0,x0+tw);
       g.fillText(s,x,y);if(ls)g.letterSpacing="0px"},
     wid(s,size,w){g.font=fnt(size,w);return g.measureText(s).width},
+    fit(s,size,w,max){let z=size;g.font=fnt(z,w);
+      while(z>18&&g.measureText(s).width>max){z-=2;g.font=fnt(z,w)}return z},
     clip(s,size,w,max){g.font=fnt(size,w);if(g.measureText(s).width<=max)return s;
       while(s.length>1&&g.measureText(s+"…").width>max)s=s.slice(0,-1);return s+"…"}}}
 /* บล็อกค่าสถิติแนวตั้ง (ใช้กับกรอบเส้น/การ์ดกระจก) */
@@ -3439,7 +3443,114 @@ async function drawShareCard(date,bgImg,cfg){
     sg.beginPath();sg.roundRect(0,0,s.width,s.height,40);sg.fill()}
   sg.drawImage(c,x,y,w,h,0,0,w,h);return s}
 
+/* สีวงแหวน: ไล่จากสีหลักไป ±58° ให้เป็นชุดเดียวกัน (สีขาว/ดำใช้ชุดสำรอง) */
+function hex2hsl(x){x=x.replace("#","");if(x.length===3)x=x.split("").map(c=>c+c).join("");
+  const r=parseInt(x.slice(0,2),16)/255,g=parseInt(x.slice(2,4),16)/255,b=parseInt(x.slice(4,6),16)/255;
+  const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let h=0;
+  if(d)h=60*(mx===r?((g-b)/d+(g<b?6:0)):mx===g?((b-r)/d+2):((r-g)/d+4));
+  const l=(mx+mn)/2;return[h,d?d/(1-Math.abs(2*l-1)):0,l]}
+const shiftHue=(hex,deg)=>{const a=hex2hsl(hex);
+  return hsl2hex((a[0]+deg+360)%360,Math.min(.88,Math.max(.5,a[1])),Math.min(.7,Math.max(.5,a[2])))};
+function ringCols(ac){const a=hex2hsl(ac);
+  return a[1]<.18?[ac,"#5B9BFF","#49D6A0"]:[ac,shiftHue(ac,-58),shiftHue(ac,58)]}
+/* วันที่ดีที่สุดในช่วงที่ผ่านมา ไว้เทียบว่าวันนี้เต็มวงแค่ไหน */
+function bestAgg(date,days){const cut=shiftDay(date,-(days-1)),by={};
+  wlogs.forEach(l=>{if(l.date>date||l.date<cut)return;
+    const o=by[l.date]=by[l.date]||{vol:0,sets:0,km:0,mins:0,ex:{}};
+    (l.sets||[]).forEach(s=>{o.vol+=(+s.w||0)*(+s.r||0);o.km+=(+s.km||0);o.mins+=(+s.min||0)+(+s.sec||0)/60});
+    o.sets+=(l.sets||[]).length;o.ex[l.exId]=1});
+  const m={vol:0,sets:0,km:0,mins:0,n:0};
+  Object.keys(by).forEach(d=>{const o=by[d];m.vol=Math.max(m.vol,o.vol);m.sets=Math.max(m.sets,o.sets);
+    m.km=Math.max(m.km,o.km);m.mins=Math.max(m.mins,o.mins);m.n=Math.max(m.n,Object.keys(o.ex).length)});
+  return m}
+const pctOf=(st,b,i)=>{const r=i===1?(b.sets?st.sets/b.sets:1):i===2?(b.n?st.n/b.n:1):
+  st.vol>0?(b.vol?st.vol/b.vol:1):st.km>0?(b.km?st.km/b.km:1):(b.mins?st.mins/b.mins:1);
+  return Math.max(.06,Math.min(1,r||0))};
 const LAYOUTS={
+  /* วงแหวน 3 วง — เทียบกับวันที่ดีที่สุดใน 60 วัน (สไตล์การ์ดสรุปของ Garmin) */
+  rings(P,g,D,cfg,W,H){const BW=W-110,BH=640,bx=55,
+    by=cfg.pos==="top"?190:cfg.pos==="bot"?H-BH-300:Math.round((H-BH)/2-30);
+    const C=ringCols(cfg.ac),best=bestAgg(D.date,60),st=D.st;
+    const items=[{v:D.rows[0][1],l:D.rows[0][0],p:pctOf(st,best,0),c:C[0],r:124,dx:0,fs:50,ls:24},
+      {v:st.sets+"",l:D.T.sets,p:pctOf(st,best,1),c:C[1],r:92,dx:-186,fs:40,ls:22},
+      {v:st.n+"",l:D.T.ex,p:pctOf(st,best,2),c:C[2],r:92,dx:186,fs:40,ls:22}];
+    g.save();g.shadowColor="rgba(0,0,0,.55)";g.shadowBlur=34;
+    g.fillStyle="rgba(12,16,22,.9)";g.beginPath();g.roundRect(bx,by,BW,BH,32);g.fill();g.restore();
+    P.txt(P.clip(st.rt||"WORKOUT",34,P.F.hv,BW-140),bx+44,by+66,34,P.F.hv,"#fff");
+    P.txt(P.clip(D.d,25,P.F.md,BW-140),bx+44,by+104,25,P.F.md,"rgba(255,255,255,.6)");
+    const cy=by+330,cx=bx+BW/2;
+    items.slice().reverse().forEach(it=>{const x=cx+it.dx;
+      g.save();g.shadowColor="transparent";
+      g.lineWidth=it.r>100?18:15;g.lineCap="round";
+      g.strokeStyle="rgba(255,255,255,.13)";g.beginPath();g.arc(x,cy,it.r,0,Math.PI*2);g.stroke();
+      g.strokeStyle=it.c;g.beginPath();
+      g.arc(x,cy,it.r,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.max(.06,it.p));g.stroke();g.restore();
+      const fs=P.fit(it.v,it.fs,P.F.hv,it.r*1.55);
+      P.txt(it.v,x,cy+2,fs,P.F.hv,"#fff","center");
+      P.txt(it.l,x,cy+it.ls+18,it.ls,P.F.md,"rgba(255,255,255,.65)","center")});
+    const ry=by+BH-132;
+    g.save();g.shadowColor="transparent";g.strokeStyle="rgba(255,255,255,.16)";g.lineWidth=2;
+    g.beginPath();g.moveTo(bx+44,ry);g.lineTo(bx+BW-44,ry);g.stroke();g.restore();
+    const low=D.rows.slice(1).filter(r=>r[0]!==D.T.sets&&r[0]!==D.T.ex)
+      .concat(D.prs.length?[[D.T.pr,D.prs[0].split(" · ").pop()]]:[]).slice(0,2);
+    low.forEach((r,i)=>{const x=bx+44+i*((BW-88)/2);
+      P.txt(P.clip(r[1],38,P.F.hv,(BW-88)/2-20),x,ry+56,38,P.F.hv,i&&D.prs.length?cfg.ac:"#fff");
+      P.txt(r[0],x,ry+92,24,P.F.md,"rgba(255,255,255,.6)")});
+    P.txt("STUDYDESK",bx+BW-44,ry+92,22,P.F.hv,cfg.ac,"right",4);
+    if(D.foot)P.txt(P.clip(D.foot,25,P.F.md,W-160),W/2,by+BH+56,25,P.F.md,"rgba(255,255,255,.75)","center");
+    return{x:bx,y:by,w:BW,h:BH+(D.foot?70:14)}},
+  /* แถบสถิติแนวตั้งริมขวา เปิดรูปได้เกือบเต็ม (สไตล์สตอรี่ของ Strava) */
+  rail(P,g,D,cfg,W,H){const PAD=76;
+    P.txt("STUDYDESK",PAD,PAD+58,30,P.F.hv,cfg.ac,"left",6);
+    let ty=PAD+112;
+    if(D.st.rt){P.txt(P.clip(D.st.rt,40,P.F.hv,W-PAD*2-160),PAD,ty,40,P.F.hv,"#fff");ty+=48}
+    P.txt(P.clip(D.st.rt?D.d:D.cap,27,P.F.md,W-PAD*2-160),PAD,ty,27,P.F.md,"rgba(255,255,255,.82)");
+    const widths=D.rows.map(r=>Math.max(P.wid(r[1],34,P.F.hv),P.wid(r[0],24,P.F.md))+46);
+    const tot=widths.reduce((a,b)=>a+b,0)-46;
+    g.save();g.translate(W-PAD,Math.min(H-PAD,H/2+tot/2));g.rotate(-Math.PI/2);
+    let x=0;D.rows.forEach(r=>{
+      const vw=P.wid(r[1],34,P.F.hv),lw=P.wid(r[0],24,P.F.md);
+      P.txt(r[0],x,-6,24,P.F.md,"rgba(255,255,255,.7)");
+      P.txt(r[1],x,-42,34,P.F.hv,"#fff");
+      x+=Math.max(vw,lw)+46});
+    g.restore();
+    let y=H-PAD-30;
+    if(D.foot){P.txt(P.clip(D.foot,25,P.F.md,W-PAD*2-150),PAD,y,25,P.F.md,"rgba(255,255,255,.72)");y-=40}
+    D.prs.slice(0,2).reverse().forEach(p=>{
+      P.txt(P.clip(p,27,P.F.md,W-PAD*2-150),PAD,y,27,P.F.md,"#fff");y-=38});
+    if(D.prs.length){P.txt(D.T.pr,PAD,y,25,P.F.md,cfg.ac);y-=34}
+    return{x:0,y:0,w:W,h:H}},
+  /* แท่งรายท่า — เหมือน KM Splits แต่เป็นท่าเวท */
+  splits(P,g,D,cfg,W,H){const PAD=78,st=D.st,list=st.exs.slice(0,6);
+    /* แท่งเทียบกับท่าที่มากที่สุด "ชนิดเดียวกัน" ของวันนั้น ตัวเลขขวากับความยาวแท่งจะได้ตรงกัน */
+    const val=e=>e.kind==="strength"?e.v:e.kind==="cardio"?(e.k||e.m):e.kind==="time"?e.m:e.r;
+    const mxk={};st.exs.forEach(e=>{mxk[e.kind]=Math.max(mxk[e.kind]||0,val(e))});
+    const RH=58;
+    const bh=44+list.length*RH+(st.exs.length>6?34:0)+56+(D.prs.length?38:0)+(D.foot?36:0);
+    const y0=cfg.pos==="top"?230:cfg.pos==="bot"?H-bh-230:Math.round((H-bh)/2);
+    g.save();g.shadowColor="rgba(0,0,0,.5)";g.shadowBlur=30;
+    g.fillStyle="rgba(10,13,18,.66)";g.beginPath();
+    g.roundRect(PAD-34,y0-54,W-(PAD-34)*2,bh+86,28);g.fill();g.restore();
+    P.txt(D.T.splits,PAD,y0,28,P.F.hv,"#fff",null,3);
+    P.txt(P.clip(D.cap,24,P.F.md,W-PAD*2-220),W-PAD,y0,24,P.F.md,"rgba(255,255,255,.65)","right");
+    const nw=240,vw=170,bw=W-PAD*2-nw-vw-28;
+    list.forEach((e,i)=>{const y=y0+40+i*RH;
+      P.txt(P.clip(e.name,25,P.F.md,nw-10),PAD,y+32,25,P.F.md,"rgba(255,255,255,.92)");
+      const bx=PAD+nw;
+      g.save();g.shadowColor="transparent";
+      g.fillStyle="rgba(255,255,255,.15)";g.beginPath();g.roundRect(bx,y+12,bw,24,12);g.fill();
+      g.fillStyle=cfg.ac;g.beginPath();
+      g.roundRect(bx,y+12,Math.max(24,bw*(val(e)/(mxk[e.kind]||1))),24,12);g.fill();g.restore();
+      const line=e.kind==="strength"?n1(e.v)+" "+wUnit:e.kind==="cardio"?n1(e.k||e.m)+" "+(e.k?D.T.km:D.T.min):
+        e.kind==="time"?Math.round(e.m*60)+" "+D.T.sec:e.r+" "+D.T.rp;
+      P.txt(line,W-PAD,y+32,25,P.F.md,"#fff","right")});
+    let y=y0+40+list.length*RH;
+    if(st.exs.length>6){P.txt(D.T.more(st.exs.length-6),PAD,y+24,24,P.F.md,"rgba(255,255,255,.6)");y+=34}
+    y+=14;
+    P.txt(D.rows.map(r=>/[^\d.,\s]/.test(r[1])?r[1]:r[1]+" "+r[0]).join("  ·  "),PAD,y+30,27,P.F.hv,"#fff");y+=42;
+    if(D.prs.length){P.txt(P.clip(D.T.pr+" · "+D.prs[0],25,P.F.md,W-PAD*2),PAD,y+24,25,P.F.md,cfg.ac);y+=38}
+    if(D.foot)P.txt(P.clip(D.foot,24,P.F.md,W-PAD*2),PAD,y+22,24,P.F.md,"rgba(255,255,255,.7)");
+    return{x:PAD-34,y:y0-54,w:W-(PAD-34)*2,h:bh+86}},
   /* กรอบเส้นบางแบบสตราวา */
   frame(P,g,D,cfg,W,H){const PAD=52,HEAD=84;
     let bw=540;D.rows.forEach(r=>{bw=Math.max(bw,P.wid(r[1],64,P.F.hv)+PAD*2,P.wid(r[0],26,P.F.md)+PAD*2)});

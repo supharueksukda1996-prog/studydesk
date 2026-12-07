@@ -425,6 +425,38 @@ a{color:inherit}
 @keyframes pop{from{transform:scale(.35) rotate(-14deg);opacity:0}to{transform:none;opacity:1}}
 .rankup h4{font-family:"Fraunces",Georgia,serif;font-size:1.55rem;margin:14px 0 4px;font-weight:600}
 .rankup p{font-size:.88rem;color:var(--ink-2);margin:0}
+/* ===== ปฏิทินการฝึก + คำแนะนำน้ำหนัก ===== */
+.hmnav{display:flex;align-items:center;gap:8px;font-size:.84rem}
+.hmnav b{font-weight:600;min-width:104px;text-align:center}
+.hmb{border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);width:28px;height:28px;
+  border-radius:8px;font-size:.95rem}
+.hmb:disabled{opacity:.3}
+.hmmon{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.hmdow{font-size:.62rem;color:var(--ink-3);text-align:center;font-weight:700}
+.hmblank{display:block}
+.hmcell{border:1px solid var(--line);border-radius:7px;background:var(--surface-2);
+  color:var(--ink-3);font-size:.64rem;aspect-ratio:1;padding:0;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.hmcell.l1{background:rgba(201,138,18,.20);border-color:transparent;color:var(--ink-2)}
+.hmcell.l2{background:rgba(201,138,18,.42);border-color:transparent;color:var(--ink-2)}
+.hmcell.l3{background:rgba(201,138,18,.68);border-color:transparent;color:#fff}
+.hmcell.l4{background:rgba(201,138,18,.95);border-color:transparent;color:#fff}
+.hmcell.today{outline:2px solid var(--ink);outline-offset:-2px}
+.hmcell.sel{box-shadow:0 0 0 2px var(--rose)}
+.hmcell.ghost{opacity:.25;pointer-events:none}
+.hmgrid{display:flex;gap:3px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.hmgrid::-webkit-scrollbar{display:none}
+.hmcol{display:grid;grid-template-rows:repeat(7,1fr);gap:3px;flex:none}
+.hmgrid .hmcell{width:12px;height:12px;border-radius:3px;font-size:0;aspect-ratio:auto}
+.hmsum{font-size:.76rem;color:var(--ink-2);margin-top:10px}
+.hmlg{display:flex;align-items:center;gap:5px;font-size:.66rem;color:var(--ink-3);margin-top:8px}
+.hmlg i{width:11px;height:11px;border-radius:3px;display:block}
+.sugg{display:flex;align-items:center;gap:11px;background:var(--teal-soft);border:1px solid var(--teal);
+  border-radius:12px;padding:11px 13px;margin-bottom:13px;font-size:.85rem}
+.sugg .st{flex:1;min-width:0}
+.sugg b{font-family:"IBM Plex Mono",monospace;font-weight:700}
+.sugg i{display:block;font-style:normal;font-size:.73rem;color:var(--ink-2);margin-top:4px;line-height:1.45}
+.sugg button{flex:none;border:none;background:var(--teal);color:#fff;font-size:.79rem;font-weight:700;
+  padding:10px 13px;border-radius:9px}
 /* ===== workout v2 — โปรแกรมเด่น · คลังท่าเรียบ · ตัวเลือกท่าพร้อมวิธีทำ ===== */
 /* การ์ดโปรแกรมฝึก */
 .rtgrid{display:flex;flex-direction:column;gap:10px;margin-top:4px}
@@ -967,6 +999,18 @@ body.lb-editing .nav{display:none}
         <div class="eyebrow">ยศยิม · Level</div>
         <div id="wLevel"></div>
       </div>
+      <div class="lb" data-block="wheat" data-core="0">
+        <div class="dashcard" id="wHeat">
+          <div class="dctl">ปฏิทินการฝึก · Activity</div>
+          <div class="wrow2" style="margin-bottom:11px">
+            <div class="wrange hmtabs"><button data-m="month">เดือน</button><button data-m="year">ปี</button></div>
+            <span class="hmnav" id="hmNav"></span>
+          </div>
+          <div id="hmBody"></div>
+          <div class="hmsum" id="hmSum"></div>
+          <div class="hmlg">น้อย<i class="hmcell l1"></i><i class="hmcell l2"></i><i class="hmcell l3"></i><i class="hmcell l4"></i>มาก</div>
+        </div>
+      </div>
       <div class="lb" data-block="wstats" data-core="0">
         <div class="eyebrow">สรุป 7 วันล่าสุด</div>
         <div class="wsum" id="wStats"></div>
@@ -1168,16 +1212,17 @@ const LB_DEFS={
     {id:"trend",nm:"กราฟรายวัน",ic:"📈"},{id:"categories",nm:"ตามหมวด",ic:"🏷️"},
     {id:"transactions",nm:"รายการล่าสุด",ic:"🧾"}],
   workout:[{id:"wroutine",nm:"โปรแกรมฝึก",ic:"🗂️"},{id:"wlog",nm:"บันทึกรายวัน",ic:"📝",core:1},
-    {id:"wlevel",nm:"ยศยิม & เลเวล",ic:"🏅"},{id:"wstats",nm:"สรุป 7 วัน",ic:"📊"},
+    {id:"wlevel",nm:"ยศยิม & เลเวล",ic:"🏅"},{id:"wheat",nm:"ปฏิทินการฝึก",ic:"🔥"},
+    {id:"wstats",nm:"สรุป 7 วัน",ic:"📊"},
     {id:"wprogress",nm:"กราฟความก้าวหน้า",ic:"📈"},{id:"wvolume",nm:"ปริมาณต่อสัปดาห์",ic:"🗓️"},
     {id:"wex",nm:"คลังท่า",ic:"🏋️"},{id:"wbody",nm:"น้ำหนักตัว",ic:"⚖️"}]
 };
 const LB_CONT={today:"#v-today",focus:"#v-focus .focuswrap",habits:"#v-habits",money:"#v-money",workout:"#v-workout"};
 /* จัดลำดับบล็อกหน้า Workout ใหม่ครั้งเดียวตามดีไซน์ใหม่ (ย้ายเองทีหลังได้ ค่าซ่อน/แสดงเดิมคงไว้) */
-if(!store.get("sd_mig_wlay2")){const all=store.get("sd_layout",{})||{};
+if(!store.get("sd_mig_wlay3")){const all=store.get("sd_layout",{})||{};
   if(all.workout){const vis={};all.workout.forEach(x=>{vis[x.id]=x.vis!==false});
     all.workout=LB_DEFS.workout.map(b=>({id:b.id,vis:vis[b.id]!==false}));store.set("sd_layout",all)}
-  store.set("sd_mig_wlay2",1)}
+  store.set("sd_mig_wlay3",1)}
 const lbDef=(view,id)=>LB_DEFS[view].find(b=>b.id===id)||{};
 /* merge saved layout with defs so blocks added in future updates auto-appear (never lose data) */
 function lbLayout(view){const def=LB_DEFS[view],saved=(store.get("sd_layout",{})||{})[view];
@@ -2309,7 +2354,7 @@ function lineChart(pts,unit,compact){
   return `<div class="lchart${compact?" mini":""}"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img"
     aria-label="กราฟความก้าวหน้า ${esc(unit||"")}">${grid}${yl}<path class="ar" d="${area}"/><path class="ln" d="${line}"/>${dots}${xl}</svg></div>`}
 
-function renderWorkout(){renderWDay();renderRoutines();renderLevel();renderWStats();renderWProgress();renderWVolume();renderWEx();renderWBody()}
+function renderWorkout(){renderWDay();renderRoutines();renderLevel();renderHeat();renderWStats();renderWProgress();renderWVolume();renderWEx();renderWBody()}
 function renderWDayLabel(){const diff=Math.round((new Date(wDay+"T00:00")-new Date(todayKey()+"T00:00"))/DAY);
   const t=diff===0?"วันนี้":diff===1?"พรุ่งนี้":diff===-1?"เมื่อวาน":
     new Date(wDay+"T00:00").toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"});
@@ -2604,6 +2649,7 @@ function logSheet(log,exIdPre){
   openSheet(`<h3>${esc(ex.name)}</h3>
     <div class="hintline">${exKind(kind).ic} ${exKind(kind).nm} · ${exKind(kind).sub}${ex.note?" · "+esc(ex.note):""}</div>
     ${logHistHTML(exId,editing?log.id:"")}
+    ${editing?"":suggestHTML(ex,wDay)}
     ${prev&&(prev.sets||[]).length?`<button class="photobtn" id="wlRepeat">↺ ทำซ้ำครั้งล่าสุด (${esc(dfmtShort(prev.date))} · ${esc(prev.sets.map(s=>setPlain(kind,s)).join(", "))})</button>`:""}
     <label class="fl">วันที่</label><input type="date" id="wlDate" value="${editing?esc(log.date):esc(wDay)}">
     <label class="fl">เซ็ต</label><div id="wlSets"></div>
@@ -2627,6 +2673,11 @@ function logSheet(log,exIdPre){
   $("#wlAdd").onclick=()=>{sets.push(Object.assign({},sets[sets.length-1]||blankSet(kind)));draw();
     const ins=$$("#wlSets input");if(ins.length)ins[ins.length-1].focus()};
   const rp=$("#wlRepeat");if(rp)rp.onclick=()=>{sets=prev.sets.map(s=>Object.assign({},s));draw();toast("ลอกจากครั้งล่าสุดแล้ว")};
+  const sgb=$("#wlUseSg");
+  if(sgb)sgb.onclick=()=>{const sg=suggestNext(ex,wDay);if(!sg)return;
+    sets=[];for(let i=0;i<(sg.n||3);i++)sets.push(kind==="strength"?{w:sg.w,r:sg.r}:
+      kind==="reps"?{r:sg.r}:{sec:sg.sec});
+    draw();toast("ใส่ค่าที่แนะนำแล้ว ปรับได้ตามจริง")};
   $$("#sheet .restrow button").forEach(b=>b.onclick=()=>startRest(+b.dataset.s));
   $("#wlEditEx").onclick=()=>{const e2=exercises.find(x=>x.id===exId);closeSheet();if(e2)exSheet(e2)};
   const dl=$("#wlDel");if(dl)dl.onclick=()=>{closeSheet();
@@ -2653,6 +2704,17 @@ function workoutSettings(){openSheet(`<h3>ตั้งค่าการออ�
     <label class="switch"><input type="checkbox" id="wsOn" checked aria-label="เปิดหรือปิดแท็บออกกำลังกาย"><i></i></label></div>
   <label class="fl" style="margin-top:12px">หน่วยน้ำหนัก</label>
   <select id="wsUnit"><option value="kg"${wUnit==="kg"?" selected":""}>กิโลกรัม (kg)</option><option value="lb"${wUnit==="lb"?" selected":""}>ปอนด์ (lb)</option></select>
+  <label class="fl">ช่วงจำนวนครั้งเป้าหมาย (ใช้แนะนำน้ำหนัก)</label>
+  <div class="row2" style="margin-bottom:11px">
+    <input id="wsLo" type="number" inputmode="numeric" min="1" max="30" value="${progCfg().lo}" aria-label="ครั้งต่ำสุด">
+    <input id="wsHi" type="number" inputmode="numeric" min="2" max="40" value="${progCfg().hi}" aria-label="ครั้งสูงสุด">
+  </div>
+  <label class="fl">เพิ่มน้ำหนักทีละ (ท่าใหญ่ / ท่าเล็ก)</label>
+  <div class="row2" style="margin-bottom:11px">
+    <input id="wsBig" type="number" inputmode="decimal" step="0.5" value="${progCfg().big}" aria-label="ท่าใหญ่">
+    <input id="wsSmall" type="number" inputmode="decimal" step="0.5" value="${progCfg().small}" aria-label="ท่าเล็ก">
+  </div>
+  <div class="hintline">ทำครบขอบบนของช่วงครบทุกเซ็ต → ครั้งหน้าแอปแนะนำให้เพิ่มน้ำหนักแล้วกลับไปขอบล่าง (double progression)</div>
   <label class="fl">ติ๊กนิสัยอัตโนมัติเมื่อบันทึก</label>
   <select id="wsHabit"><option value="">— ไม่เชื่อม —</option>${habits.filter(h=>!h.finished).map(h=>`<option value="${esc(h.id)}"${wHabitLink===h.id?" selected":""}>${esc(h.name)}</option>`).join("")}</select>
   <div class="hintline">เลือกนิสัย เช่น “ออกกำลังกาย” ทุกครั้งที่บันทึกการออกกำลังกาย ระบบจะติ๊กนิสัยของวันนั้นให้เอง</div>
@@ -2663,6 +2725,10 @@ function workoutSettings(){openSheet(`<h3>ตั้งค่าการออ�
   $("#wsOn").onchange=e=>{if(e.target.checked)return;closeSheet();setTabOn("workout",false);
     toast("ปิดแท็บออกกำลังกายแล้ว · เปิดกลับที่ 👤 → แถบล่าง")};
   $("#wsUnit").onchange=e=>{wUnit=e.target.value;store.set("sd_w_unit",wUnit);renderWorkout()};
+  const saveProg=()=>{const lo=clamp(parseInt($("#wsLo").value,10),1,30),hi=clamp(parseInt($("#wsHi").value,10),2,40);
+    store.set("sd_w_prog",{lo:Math.min(lo,hi-1),hi:Math.max(hi,lo+1),
+      big:Math.max(.5,parseFloat($("#wsBig").value)||2.5),small:Math.max(.5,parseFloat($("#wsSmall").value)||1)})};
+  ["wsLo","wsHi","wsBig","wsSmall"].forEach(id=>{$("#"+id).onchange=saveProg});
   $("#wsHabit").onchange=e=>{wHabitLink=e.target.value;store.set("sd_w_habit",wHabitLink)};
   $("#wsNew").onclick=()=>{closeSheet();exerciseModal()};
   $("#wsBlocks").onclick=()=>{closeSheet();enterEdit()};
@@ -3135,6 +3201,89 @@ function maybeRankUp(before){const t=gymTierOf(xpTotal());
     if(soundOn)beep()},420);
   return true}
 
+
+/* ---- ปฏิทินการฝึก: สลับดูรายเดือน / ทั้งปี (นับจาก XP ของวันนั้น) ---- */
+let wHeatMode=store.get("sd_w_heat","month"),wHeatMon=monthKey(todayKey());
+const HM_STEP=[30,50,80];            /* XP ที่ใช้แบ่งความเข้มของสี */
+const hmLv=x=>!x?0:x<HM_STEP[0]?1:x<HM_STEP[1]?2:x<HM_STEP[2]?3:4;
+function renderHeat(){const body=$("#hmBody");if(!body)return;
+  const xp=xpByDay(),tk=todayKey();
+  $$("#wHeat .hmtabs button").forEach(b=>b.classList.toggle("on",b.dataset.m===wHeatMode));
+  const cell=(d,lab)=>{const v=xp[d]||0,b=document.createElement("button");
+    b.className="hmcell l"+hmLv(v)+(d===tk?" today":"")+(d===wDay?" sel":"");
+    b.title=dfmtShort(d)+(v?" · "+v+" XP":" · พัก");
+    if(lab)b.textContent=lab;
+    b.onclick=()=>{wDay=d;renderWorkout();
+      toast(v?`${dfmtShort(d)} · ${v} XP`:`${dfmtShort(d)} · วันพัก`);
+      $(".scroll").scrollTop=0};
+    return b};
+  if(wHeatMode==="month"){const[y,m]=wHeatMon.split("-").map(Number);
+    const first=new Date(y,m-1,1),lead=(first.getDay()+6)%7,days=new Date(y,m,0).getDate();
+    const g=document.createElement("div");g.className="hmmon";
+    ["จ","อ","พ","พฤ","ศ","ส","อา"].forEach(d=>{const h=document.createElement("span");
+      h.className="hmdow";h.textContent=d;g.appendChild(h)});
+    for(let i=0;i<lead;i++){const s=document.createElement("span");s.className="hmblank";g.appendChild(s)}
+    let days_=0,sum=0;
+    for(let d=1;d<=days;d++){const key=`${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+      if(xp[key]){days_++;sum+=xp[key]}
+      g.appendChild(cell(key,String(d)))}
+    body.innerHTML="";body.appendChild(g);
+    $("#hmNav").innerHTML=`<button class="hmb" data-s="-1">‹</button>
+      <b>${esc(new Date(y,m-1,1).toLocaleDateString(undefined,{month:"long",year:"numeric"}))}</b>
+      <button class="hmb" data-s="1" ${wHeatMon>=monthKey(tk)?"disabled":""}>›</button>`;
+    $("#hmSum").textContent=`เดือนนี้ออกกำลังกาย ${days_} วัน · ${n1(sum)} XP`}
+  else{const g=document.createElement("div");g.className="hmgrid";
+    const mon=mondayOf(tk);let days_=0,sum=0;
+    for(let w=51;w>=0;w--){const col=document.createElement("div");col.className="hmcol";
+      for(let i=0;i<7;i++){const d=shiftDay(mon,-w*7+i);
+        if(d>tk){const s=document.createElement("span");s.className="hmcell ghost";col.appendChild(s);continue}
+        if(xp[d]){days_++;sum+=xp[d]}
+        col.appendChild(cell(d,""))}
+      g.appendChild(col)}
+    body.innerHTML="";body.appendChild(g);
+    g.scrollLeft=g.scrollWidth;
+    $("#hmNav").innerHTML=`<b>52 สัปดาห์ล่าสุด</b>`;
+    $("#hmSum").textContent=`1 ปีที่ผ่านมา ออกกำลังกาย ${days_} วัน · ${n1(sum)} XP`}
+  $$("#wHeat .hmb").forEach(b=>b.onclick=()=>{const[y,m]=wHeatMon.split("-").map(Number);
+    const d=new Date(y,m-1+(+b.dataset.s),1);
+    wHeatMon=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");renderHeat()})}
+
+/* ---- แนะนำน้ำหนักครั้งถัดไป (double progression) ----
+   ทำครบ "ขอบบน" ของช่วงครบทุกเซ็ต → ครั้งหน้าเพิ่มน้ำหนักแล้วกลับไปขอบล่าง
+   ยังไม่ครบ → น้ำหนักเดิม เพิ่มจำนวนครั้ง · ตกต่ำกว่าขอบล่าง 2 ครั้งติด → ลด 10% */
+const progCfg=()=>Object.assign({lo:8,hi:12,big:2.5,small:1},store.get("sd_w_prog",{}));
+const BIG_MUS=["อก","หลัง","ขา"];
+const incOf=e=>{const c=progCfg();return BIG_MUS.indexOf(e.mus||(catOfName(e.name)||{}).m||"")>=0?c.big:c.small};
+const roundTo=(v,st)=>Math.max(st,Math.round(v/st)*st);
+function sessionsOf(exId){const by={};
+  wlogs.forEach(l=>{if(l.exId!==exId)return;(by[l.date]=by[l.date]||[]).push(...(l.sets||[]))});
+  return Object.keys(by).sort().map(d=>({d:d,sets:by[d]}))}
+function suggestNext(ex,skipDate){const c=progCfg(),ss=sessionsOf(ex.id).filter(s=>s.d!==skipDate);
+  if(!ss.length)return null;
+  const last=ss[ss.length-1],prev=ss[ss.length-2];
+  if(ex.kind==="strength"){
+    const work=last.sets.filter(s=>(+s.w||0)>0);if(!work.length)return null;
+    const w=Math.max(...work.map(s=>+s.w||0));
+    const topSets=work.filter(s=>(+s.w||0)>=w);          /* เซ็ตที่ใช้น้ำหนักสูงสุด */
+    const minR=Math.min(...topSets.map(s=>+s.r||0)),n=work.length;
+    const low2=prev&&Math.max(...prev.sets.map(s=>+s.r||0))<c.lo&&minR<c.lo;
+    if(low2)return{w:roundTo(w*.9,incOf(ex)),r:c.lo,n:n,
+      why:`2 ครั้งล่าสุดทำไม่ถึง ${c.lo} ครั้ง — ลดน้ำหนัก 10% ตั้งหลักใหม่`};
+    if(minR>=c.hi)return{w:roundTo(w+incOf(ex),incOf(ex)),r:c.lo,n:n,
+      why:`ครั้งก่อนทำครบ ${c.hi} ครั้งทุกเซ็ต — ขยับน้ำหนักขึ้น ${n1(incOf(ex))} ${wUnit}`};
+    return{w:w,r:Math.min(c.hi,minR+1),n:n,
+      why:`น้ำหนักเดิม เพิ่มให้ได้ ${Math.min(c.hi,minR+1)} ครั้งทุกเซ็ตก่อน แล้วค่อยเพิ่มน้ำหนัก`}}
+  if(ex.kind==="reps"){const best=Math.max(...last.sets.map(s=>+s.r||0));
+    return{r:best+1,n:last.sets.length,why:`ครั้งก่อนทำได้ ${best} ครั้ง — ลองเพิ่มอีก 1 ครั้ง`}}
+  if(ex.kind==="time"){const best=Math.max(...last.sets.map(s=>+s.sec||0));
+    return{sec:best+5,n:last.sets.length,why:`ครั้งก่อนค้างได้ ${secTxt(best)} — ลองเพิ่มอีก 5 วินาที`}}
+  return null}
+function suggestHTML(ex,skipDate){const sg=suggestNext(ex,skipDate);if(!sg)return"";
+  const txt=ex.kind==="strength"?`${n1(sg.w)} ${wUnit} × ${sg.r} ครั้ง`:
+    ex.kind==="reps"?`${sg.r} ครั้ง`:secTxt(sg.sec);
+  return `<div class="sugg"><span class="st">แนะนำครั้งนี้ <b>${esc(txt)}</b><i>${esc(sg.why)}</i></span>
+    <button id="wlUseSg">ใช้ค่านี้</button></div>`}
+
 /* ---- โปรแกรมฝึก (routines) · sd_wroutines:[{id,name,exIds}] ---- */
 const ROUTINE_PRESETS=[
   {n:"Push day",ex:["เบนช์เพรส","โอเวอร์เฮดเพรส","ดิพ","ไตรเซ็ปเพรสดาวน์"]},
@@ -3305,6 +3454,8 @@ $("#wExNew").onclick=()=>exPicker({title:"เพิ่มท่าเข้า�
   cat:"",rtId:(wExFilter&&wExFilter!=="__none")?wExFilter:"",
   onPick:ex=>{renderWorkout();exSheet(ex)}});
 $("#wExQ").addEventListener("input",e=>{wExQ=e.target.value;renderWEx()});
+$$("#wHeat .hmtabs button").forEach(b=>b.onclick=()=>{wHeatMode=b.dataset.m;
+  store.set("sd_w_heat",wHeatMode);wHeatMon=monthKey(todayKey());renderHeat()});
 $("#wVolSel").onchange=e=>{wVolMetric=e.target.value;store.set("sd_w_vol",wVolMetric);renderWVolume()};
 $("#wBodyAdd").onclick=addBodyWeight;
 $("#wBodyIn").addEventListener("keydown",e=>{if(e.key==="Enter")addBodyWeight()});

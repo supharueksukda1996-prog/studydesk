@@ -3310,116 +3310,100 @@ function svgToImg(svg){return new Promise(res=>{const i=new Image();
   i.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)})}
 function fileToImg(file){return new Promise(res=>{compressImage(file,1400,.85).then(d=>{
   if(!d)return res(null);const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=d})})}
-async function drawShareCard(date,bgImg){
+const SHARE_CFG=()=>Object.assign({pos:"mid",ac:"#FFFFFF",foot:1},store.get("sd_share_cfg",{}));
+const SHARE_AC=[["#FFFFFF","ขาว"],["#FC5200","ส้ม"],["#E9B44C","ทอง"],["#5BE0B6","มิ้นต์"]];
+const SHARE_POS=[["top","บน"],["mid","กลาง"],["bot","ล่าง"]];
+async function drawShareCard(date,bgImg,cfg){
+  cfg=Object.assign(SHARE_CFG(),cfg||{});
   const W=1080,H=1920,st=sessionStats(date),xp=xpTotal(),tier=gymTierOf(xp),L=levelOf(xp);
   const c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
-  const GOLD="#E9B44C",INK="#0F1319";
+  const AC=cfg.ac||"#fff",INK="#0F1319";
   g.fillStyle=INK;g.fillRect(0,0,W,H);
   if(bgImg){const s=Math.max(W/bgImg.width,H/bgImg.height),w=bgImg.width*s,h=bgImg.height*s;
     g.drawImage(bgImg,(W-w)/2,(H-h)/2,w,h);
+    /* บางมาก แค่พอให้ตัวอักษรอ่านออก */
     const grd=g.createLinearGradient(0,0,0,H);
-    grd.addColorStop(0,"rgba(15,19,25,.82)");grd.addColorStop(.45,"rgba(15,19,25,.55)");
-    grd.addColorStop(1,"rgba(15,19,25,.94)");g.fillStyle=grd;g.fillRect(0,0,W,H)}
-  else{const grd=g.createRadialGradient(W*.2,H*.12,80,W*.5,H*.5,H*.8);
+    grd.addColorStop(0,"rgba(10,13,18,.26)");grd.addColorStop(.5,"rgba(10,13,18,.10)");
+    grd.addColorStop(1,"rgba(10,13,18,.52)");g.fillStyle=grd;g.fillRect(0,0,W,H)}
+  else{const grd=g.createRadialGradient(W*.25,H*.18,80,W*.5,H*.5,H*.85);
     grd.addColorStop(0,"#1E2533");grd.addColorStop(1,INK);g.fillStyle=grd;g.fillRect(0,0,W,H)}
   const SANS='"Public Sans",system-ui,-apple-system,"Helvetica Neue",sans-serif';
+  if(bgImg){g.shadowColor="rgba(0,0,0,.5)";g.shadowBlur=24;g.shadowOffsetY=2}
   const txt=(s,x,y,size,weight,color,align)=>{g.font=`${weight} ${size}px ${SANS}`;
     g.fillStyle=color;g.textAlign=align||"left";g.textBaseline="alphabetic";g.fillText(s,x,y)};
   const clip=(s,size,weight,max)=>{g.font=`${weight} ${size}px ${SANS}`;
     if(g.measureText(s).width<=max)return s;
     while(s.length>1&&g.measureText(s+"…").width>max)s=s.slice(0,-1);return s+"…"};
-  const P=84;
-  /* หัวการ์ด */
-  g.letterSpacing="4px";
-  txt("STUDYDESK · WORKOUT",P,P+46,30,"700",GOLD);
+  /* เอาเฉพาะค่าที่มีจริงในวันนั้น อย่างมาก 5 บรรทัด */
+  const rows=[];
+  if(st.vol>0)rows.push(["ยกรวม",Math.round(st.vol).toLocaleString()+" "+wUnit]);
+  if(st.km>0)rows.push(["ระยะทาง",n1(st.km)+" กม."]);
+  if(st.mins>0)rows.push(["เวลา",(st.mins<10?n1(st.mins):Math.round(st.mins))+" นาที"]);
+  if(!st.vol&&!st.km&&!st.mins&&st.reps)rows.push(["จำนวนครั้ง",st.reps+""]);
+  rows.push(["ท่า",st.n+""]);
+  rows.push(["เซ็ต",st.sets+""]);
+  if(st.prs.length)rows.push(["สถิติใหม่",st.prs.length+""]);
+  const R=rows.slice(0,5),PAD=52,RH=112,HEAD=84;
+  let bw=540;
+  R.forEach(r=>{g.font=`800 64px ${SANS}`;bw=Math.max(bw,g.measureText(r[1]).width+PAD*2);
+    g.font=`600 26px ${SANS}`;bw=Math.max(bw,g.measureText(r[0]).width+PAD*2)});
+  bw=Math.min(bw,W-170);
+  const bh=PAD+HEAD+R.length*RH-16+PAD,bx=(W-bw)/2;
+  const by=cfg.pos==="top"?210:cfg.pos==="bot"?H-bh-360:Math.round((H-bh)/2-70);
+  /* กรอบบางๆ แบบสตราวา */
+  g.strokeStyle=AC;g.lineWidth=7;g.lineJoin="round";
+  g.beginPath();g.roundRect(bx,by,bw,bh,12);g.stroke();
+  const cx=W/2;
+  g.letterSpacing="7px";
+  txt("STUDYDESK",cx,by+PAD+34,32,"800",AC,"center");
   g.letterSpacing="0px";
+  R.forEach((r,i)=>{const y=by+PAD+HEAD+i*RH;
+    txt(r[0],cx,y+28,26,"600","rgba(255,255,255,.78)","center");
+    txt(r[1],cx,y+96,64,"800",r[0]==="สถิติใหม่"?AC:"#fff","center")});
+  /* บรรทัดเล็กใต้กรอบ: วันที่ + โปรแกรม */
   const d=new Date(date+"T00:00");
-  txt(d.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"}),P,P+104,34,"500","rgba(255,255,255,.72)");
-  if(st.rt){g.font=`700 30px ${SANS}`;const w=g.measureText(st.rt).width+46;
-    g.fillStyle="rgba(233,180,76,.16)";g.beginPath();g.roundRect(P,P+136,w,58,29);g.fill();
-    txt(st.rt,P+23,P+176,30,"700",GOLD)}
-  /* ตัวเลขพระเอก */
-  let big,unit,sub;
-  if(st.vol>0){big=Math.round(st.vol).toLocaleString();unit=wUnit;sub="ยกรวมวันนี้"}
-  else if(st.km>0){big=n1(st.km);unit="กม.";sub="ระยะทางวันนี้"}
-  else if(st.mins>0){big=Math.round(st.mins)+"";unit="นาที";sub="เวลารวมวันนี้"}
-  else{big=st.reps+"";unit="ครั้ง";sub="ทำไปทั้งหมด"}
-  const topY=P+360;
-  g.font=`800 200px ${SANS}`;const bw=g.measureText(big).width;
-  txt(big,P,topY,200,"800","#fff");
-  txt(unit,P+bw+20,topY,56,"700",GOLD);
-  txt(sub,P,topY+62,36,"500","rgba(255,255,255,.62)");
-  /* แท่งปริมาณรายท่า — เส้นทางของวันนี้ */
-  const allLift=st.exs.every(e=>e.kind==="strength"&&e.v>0);
-  const barVal=e=>allLift?e.v:e.sets;
-  const maxV=Math.max(1,...st.exs.map(barVal));
-  const shown=st.exs.slice(0,6);let y=topY+150;
-  shown.forEach(e=>{const val=barVal(e),pr=st.prs.indexOf(e.name)>=0;
-    const nmw=g.measureText("x").width;
-    txt(clip(e.name,34,"600",W-P*2-300),P,y+30,34,"600","#fff");
-    if(pr){g.font=`700 34px ${SANS}`;const nx=P+g.measureText(clip(e.name,34,"600",W-P*2-300)).width+16;
-      g.fillStyle="rgba(233,180,76,.2)";g.beginPath();g.roundRect(nx,y+2,78,38,19);g.fill();
-      txt("PR",nx+21,y+30,26,"800",GOLD)}
-    const line=e.kind==="strength"?`${e.sets} เซ็ต · ${n1(e.v)} ${wUnit}`:
-      e.kind==="cardio"?`${n1(e.m)} นาที${e.k?" · "+n1(e.k)+" กม.":""}`:
-      e.kind==="time"?`${e.sets} เซ็ต · ${Math.round(e.m*60)} วิ`:`${e.sets} เซ็ต · ${e.r} ครั้ง`;
-    txt(line,W-P,y+30,30,"500","rgba(255,255,255,.6)","right");
-    g.fillStyle="rgba(255,255,255,.10)";g.beginPath();g.roundRect(P,y+48,W-P*2,14,7);g.fill();
-    g.fillStyle=e.color||GOLD;g.beginPath();
-    g.roundRect(P,y+48,Math.max(28,(W-P*2)*(val/maxV)),14,7);g.fill();
-    y+=104});
-  if(st.exs.length>6){txt(`+ อีก ${st.exs.length-6} ท่า`,P,y+28,30,"500","rgba(255,255,255,.5)");y+=60}
-  /* แถบ 28 วันล่าสุด — ให้เห็นว่าวันนี้เป็นส่วนหนึ่งของความสม่ำเสมอ */
-  const xpd=xpByDay(),CELL=26,GAP=6,stripY=Math.max(y+60,H-470-190);
-  g.letterSpacing="3px";
-  txt("28 วันล่าสุด",P,stripY,26,"700","rgba(255,255,255,.5)");g.letterSpacing="0px";
-  let act=0;
-  for(let i=27;i>=0;i--){const dd=shiftDay(date,-i),v=xpd[dd]||0;if(v)act++;
-    const x=P+(27-i)*(CELL+GAP);
-    g.fillStyle=v?`rgba(233,180,76,${Math.min(1,.25+hmLv(v)*.2)})`:"rgba(255,255,255,.09)";
-    g.beginPath();g.roundRect(x,stripY+18,CELL,CELL,7);g.fill();
-    if(dd===date){g.strokeStyle="#fff";g.lineWidth=2.5;g.beginPath();
-      g.roundRect(x-2,stripY+16,CELL+4,CELL+4,9);g.stroke()}}
-  txt(`ออกกำลังกาย ${act} วันใน 28 วันล่าสุด`,P,stripY+86,28,"500","rgba(255,255,255,.55)");
-  /* แถบสถิติล่าง */
-  const rowY=H-470;
-  g.strokeStyle="rgba(255,255,255,.14)";g.lineWidth=2;
-  g.beginPath();g.moveTo(P,rowY-54);g.lineTo(W-P,rowY-54);g.stroke();
-  const cells=[[st.n+"","ท่า"],[st.sets+"","เซ็ต"],[st.reps?st.reps+"":n1(st.mins),st.reps?"ครั้ง":"นาที"],
-    [st.prs.length+"","สถิติใหม่"]];
-  cells.forEach((cl,i)=>{const x=P+i*((W-P*2)/4);
-    txt(cl[0],x,rowY+24,74,"800",i===3&&st.prs.length?GOLD:"#fff");
-    g.letterSpacing="2px";txt(cl[1],x,rowY+66,26,"600","rgba(255,255,255,.55)");g.letterSpacing="0px"});
-  /* ท้ายการ์ด: เหรียญยศ + ชื่อ */
-  const badge=await svgToImg(rankBadge(tier,160).replace('class="badge"','xmlns="http://www.w3.org/2000/svg"'));
-  const fy=H-210;
-  if(badge)g.drawImage(badge,P,fy-72,144,144);
-  txt(RANKS[tier].n,P+170,fy-8,42,"700","#fff");
-  txt(`Lv.${L.n} · ${n1(xp)} XP`,P+170,fy+38,30,"500",GOLD);
-  const nm=shareName();
-  if(nm)txt(clip(nm,30,"600",380),W-P,fy+38,30,"600","rgba(255,255,255,.6)","right");
+  const cap=d.toLocaleDateString(undefined,{day:"numeric",month:"long",year:"numeric"})+(st.rt?" · "+st.rt:"");
+  txt(clip(cap,28,"600",W-200),cx,by+bh+62,28,"600","rgba(255,255,255,.8)","center");
+  /* ท้ายการ์ด: ยศ + เลเวล + ชื่อ (ปิดได้) */
+  if(cfg.foot){const nm=shareName();
+    const ft=RANKS[tier].n+" · Lv."+L.n+(nm?" · "+nm:"");
+    txt(clip(ft,26,"600",W-200),cx,H-92,26,"600","rgba(255,255,255,.72)","center")}
+  g.shadowColor="transparent";g.shadowBlur=0;g.shadowOffsetY=0;
   return c}
 function shareSheet(date){const st=sessionStats(date);
   if(!st.n){toast("วันนี้ยังไม่มีบันทึกให้แชร์");return}
-  let bg=null;
+  let bg=null,cfg=SHARE_CFG();
+  const chips=(id,list,cur,key)=>`<div class="chips" id="${id}">${list.map(o=>
+    `<button class="chip${o[0]===cur?" on":""}" data-v="${o[0]}">${key==="ac"?`<span class="cd" style="background:${o[0]}"></span>`:""}${o[1]}</button>`).join("")}</div>`;
   openSheet(`<h3>แชร์ผลการฝึก</h3>
-    <div class="hintline">การ์ดสตอรี่ 9:16 · กดค้างที่รูปเพื่อบันทึกลงเครื่องก็ได้</div>
+    <div class="hintline">ใส่รูปของคุณเป็นพื้นหลัง แล้ววางค่าจากแอปทับบางๆ · สตอรี่ 9:16</div>
+    <button class="photobtn" id="shBg">📷 ใส่รูปของคุณ</button>
+    <input type="file" id="shFile" accept="image/*" hidden>
     <div class="shprev" id="shPrev"><div class="empty" style="padding:40px">กำลังวาดการ์ด…</div></div>
+    <label class="fl">ตำแหน่งกรอบ</label>${chips("shPos",SHARE_POS,cfg.pos,"pos")}
+    <label class="fl">สีกรอบ</label>${chips("shAc",SHARE_AC,cfg.ac,"ac")}
     <label class="fl">ชื่อท้ายการ์ด (ไม่บังคับ)</label>
     <input id="shName" maxlength="24" placeholder="เช่น @yourname" value="${esc(shareName())}">
-    <button class="photobtn" id="shBg">📷 ใส่รูปพื้นหลัง (ไม่บังคับ)</button>
-    <input type="file" id="shFile" accept="image/*" hidden>
+    <div class="chips" style="margin-top:8px"><button class="chip${cfg.foot?" on":""}" id="shFoot">แสดงยศ + เลเวล</button></div>
     <div class="row2"><button class="cancel" id="mCancel">ปิด</button><button class="save" id="shGo">แชร์ / บันทึก</button></div>`,"big");
   let cv=null;
-  const draw=async()=>{cv=await drawShareCard(date,bg);
+  const draw=async()=>{cv=await drawShareCard(date,bg,cfg);
     const box=$("#shPrev");if(!box)return;
     box.innerHTML=`<img src="${cv.toDataURL("image/png")}" alt="การ์ดผลการฝึก">`};
+  const save=()=>store.set("sd_share_cfg",cfg);
   draw();
+  const pick=(id,key)=>{const w=$("#"+id);if(!w)return;
+    w.onclick=e=>{const b=e.target.closest(".chip");if(!b)return;
+      cfg[key]=b.dataset.v;save();
+      [...w.children].forEach(x=>x.classList.toggle("on",x===b));draw()}};
+  pick("shPos","pos");pick("shAc","ac");
+  $("#shFoot").onclick=e=>{cfg.foot=cfg.foot?0:1;save();
+    e.currentTarget.classList.toggle("on",!!cfg.foot);draw()};
   $("#shName").onchange=e=>{store.set("sd_share_name",e.target.value.trim());draw()};
   $("#shBg").onclick=()=>$("#shFile").click();
   $("#shFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;
     $("#shBg").textContent="กำลังใส่รูป…";bg=await fileToImg(f);await draw();
-    $("#shBg").textContent=bg?"📷 เปลี่ยนรูปพื้นหลัง":"📷 ใส่รูปพื้นหลัง (ไม่บังคับ)"};
+    $("#shBg").textContent=bg?"📷 เปลี่ยนรูป":"📷 ใส่รูปของคุณ"};
   $("#mCancel").onclick=closeSheet;
   $("#shGo").onclick=()=>{if(!cv)return;
     cv.toBlob(async b=>{if(!b)return;

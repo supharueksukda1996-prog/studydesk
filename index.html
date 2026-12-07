@@ -493,6 +493,14 @@ a{color:inherit}
 .bigadd.ghost{background:var(--surface);color:var(--ink);border:1.5px solid var(--line-2);margin:2px 0 10px;
   display:flex;align-items:center;justify-content:center;gap:9px}
 .bigadd.ghost svg{width:20px;height:20px;flex:none}
+.swrow{display:flex;gap:9px;flex-wrap:wrap;margin:2px 0 8px}
+.sw{width:36px;height:36px;border-radius:50%;border:2px solid var(--line-2);box-shadow:var(--shadow)}
+.sw.on{outline:2.5px solid var(--ink);outline-offset:2px}
+.sheet input.huebar,.huebar{width:100%;height:26px;padding:0;border-radius:13px;-webkit-appearance:none;appearance:none;
+  margin:2px 0 6px;border:1px solid var(--line-2);
+  background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)}
+.huebar::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;border:2.5px solid var(--ink)}
+.huebar::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:2.5px solid var(--ink)}
 /* คลังท่าแบบเรียบ — แตะทั้งแถวเพื่อเปิดรายละเอียด */
 .exlist{display:flex;flex-direction:column;gap:7px;margin-top:4px}
 .exmin{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:12px 13px;border-radius:var(--radius-sm);
@@ -1081,7 +1089,7 @@ body.lb-editing .nav{display:none}
 "use strict";
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const DAY=864e5;
-const APP_VER="v19";
+const APP_VER="v20";
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
   set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(window.__sdOnChange){try{window.__sdOnChange()}catch(e){}}}};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -3296,100 +3304,249 @@ function suggestHTML(ex,skipDate){const sg=suggestNext(ex,skipDate);if(!sg)retur
 
 /* ---- การ์ดแชร์เซสชัน (สไตล์ Strava · สตอรี่ 9:16) ----
    วาดลงแคนวาส 1080×1920 แล้วแชร์เป็นไฟล์ หรือกดค้างที่รูปเพื่อบันทึก */
+/* ---- การ์ดแชร์เซสชัน ----
+   หลายเลย์เอาต์ · ไทย/อังกฤษ · เลือกฟอนต์และสีเอง
+   ส่งออกได้ 2 แบบ: การ์ดเต็มใบ 1080×1920 หรือสติกเกอร์พื้นใสไว้แปะบนวิดีโอ */
 const shareName=()=>store.get("sd_share_name","");
+const SHARE_CFG=()=>Object.assign({lay:"frame",pos:"mid",ac:"#FFFFFF",font:"def",lang:"th",foot:1},
+  store.get("sd_share_cfg",{}));
+const SHARE_LAYS=[["frame","กรอบเส้น"],["bar","แถบล่าง"],["float","ตัวเลขลอย"],["glass","การ์ดกระจก"],["row","แถวเดียว"]];
+const SHARE_SW=["#FFFFFF","#0F1319","#FC5200","#E9B44C","#5BE0B6","#39B2FF","#8A7CFF","#FF5C8A","#2E8B57","#FFD166"];
+const FONTS={
+  def:{nm:"ค่าเริ่มต้น",f:'"Public Sans",system-ui,-apple-system,sans-serif',hv:"800",md:"600",g:""},
+  kanit:{nm:"Kanit",f:'Kanit,sans-serif',hv:"700",md:"500",g:"Kanit:wght@400;500;700"},
+  plex:{nm:"Plex Thai",f:'"IBM Plex Sans Thai",sans-serif',hv:"700",md:"500",g:"IBM+Plex+Sans+Thai:wght@400;500;700"},
+  bai:{nm:"Bai Jamjuree",f:'"Bai Jamjuree",sans-serif',hv:"700",md:"600",g:"Bai+Jamjuree:wght@400;600;700"},
+  itim:{nm:"ลายมือ",f:'Itim,cursive',hv:"400",md:"400",g:"Itim"}};
+const hsl2hex=(h,s,l)=>{const a=s*Math.min(l,1-l);
+  const f=n=>{const k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));
+    return Math.round(255*c).toString(16).padStart(2,"0")};
+  return "#"+f(0)+f(8)+f(4)};
+const CT={
+  th:{vol:"ยกรวม",dist:"ระยะทาง",time:"เวลา",reps:"จำนวนครั้ง",ex:"ท่า",sets:"เซ็ต",pr:"สถิติใหม่",
+    min:"นาที",sec:"วินาที",km:"กม.",rp:"ครั้ง",lv:"Lv.",more:n=>"และอีก "+n+" ท่า"},
+  en:{vol:"Volume",dist:"Distance",time:"Time",reps:"Reps",ex:"Exercises",sets:"Sets",pr:"New PR",
+    min:"min",sec:"s",km:"km",rp:"reps",lv:"Lv.",more:n=>"+"+n+" more"}};
+let cardFontsAdded=false;
+function addCardFonts(){if(cardFontsAdded)return;cardFontsAdded=true;
+  const fams=Object.keys(FONTS).map(k=>FONTS[k].g).filter(Boolean).join("&family=");
+  const l=document.createElement("link");l.rel="stylesheet";
+  l.href="https://fonts.googleapis.com/css2?family="+fams+"&display=swap";document.head.appendChild(l)}
+async function waitFont(F){if(!F.g||!document.fonts)return;
+  try{await Promise.all([F.hv+" 64px "+F.f,F.md+" 28px "+F.f]
+    .map(s=>document.fonts.load(s,"ทดสอบ Test 123")))}catch(e){}}
+
 function sessionStats(date){const ls=wlogs.filter(l=>l.date===date);
   let vol=0,sets=0,reps=0,km=0,mins=0;const exs=[],prs=[];
   ls.forEach(l=>{const e=exOf(l.exId),S=l.sets||[];let v=0,r=0,k=0,m=0,t=0;
     S.forEach(s=>{v+=(+s.w||0)*(+s.r||0);r+=(+s.r||0);k+=(+s.km||0);m+=(+s.min||0);t+=(+s.sec||0)});
     vol+=v;sets+=S.length;reps+=r;km+=k;mins+=m+t/60;
-    exs.push({name:e.name,color:e.color,kind:e.kind,v:v,r:r,k:k,m:m+t/60,sets:S.length,
-      top:S.reduce((a,s)=>Math.max(a,+s.w||0),0)});
-    if(isPR(l))prs.push(e.name)});
+    exs.push({name:e.name,color:e.color,kind:e.kind,v:v,r:r,k:k,m:m+t/60,sets:S.length});
+    if(isPR(l))prs.push({name:e.name,log:l})});
   const rt=routines.find(r=>{const ids=(r.exIds||[]).filter(id=>exercises.some(e=>e.id===id));
     return ids.length&&ids.every(id=>ls.some(l=>l.exId===id))});
   return{n:ls.length,vol:vol,sets:sets,reps:reps,km:km,mins:mins,exs:exs,prs:prs,rt:rt?rt.name:""}}
-function svgToImg(svg){return new Promise(res=>{const i=new Image();
-  i.onload=()=>res(i);i.onerror=()=>res(null);
-  i.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)})}
+/* สถิติใหม่ทำอะไรได้บ้าง — บอกค่าที่ทำได้จริงของเซ็ตที่ดีที่สุด */
+function prText(l,T){const e=exOf(l.exId),S=l.sets||[];
+  if(e.kind==="strength"){let b={},bs=-1;
+    S.forEach(s=>{const v=(+s.w||0)*(1+(+s.r||0)/30);if(v>bs){bs=v;b=s}});
+    return n1(+b.w||0)+" "+wUnit+" × "+(+b.r||0)}
+  if(e.kind==="reps")return S.reduce((a,s)=>Math.max(a,+s.r||0),0)+" "+T.rp;
+  if(e.kind==="time"){const s=S.reduce((a,x)=>Math.max(a,+x.sec||0),0);
+    return s>=60?Math.floor(s/60)+":"+String(s%60).padStart(2,"0")+" "+T.min:s+" "+T.sec}
+  return n1(S.reduce((a,x)=>a+(+x.km||0),0))+" "+T.km}
+function cardData(date,cfg){
+  const T=CT[cfg.lang]||CT.th,st=sessionStats(date),xp=xpTotal(),L=levelOf(xp);
+  const rows=[];
+  if(st.vol>0)rows.push([T.vol,Math.round(st.vol).toLocaleString("en-US")+" "+wUnit]);
+  if(st.km>0)rows.push([T.dist,n1(st.km)+" "+T.km]);
+  if(st.mins>0)rows.push([T.time,(st.mins<10?n1(st.mins):Math.round(st.mins))+" "+T.min]);
+  if(!st.vol&&!st.km&&!st.mins&&st.reps)rows.push([T.reps,st.reps+""]);
+  rows.push([T.ex,st.n+""]);rows.push([T.sets,st.sets+""]);
+  const d=new Date(date+"T00:00"),loc=cfg.lang==="en"?"en-US":"th-TH";
+  const nm=shareName();
+  return{st:st,T:T,rows:rows.slice(0,4),
+    prs:st.prs.map(p=>p.name+" · "+prText(p.log,T)),
+    cap:d.toLocaleDateString(loc,{day:"numeric",month:"long",year:"numeric"})+(st.rt?" · "+st.rt:""),
+    foot:(cfg.foot?RANKS[gymTierOf(xp)].n+" · "+T.lv+L.n+(nm?" · "+nm:""):nm)}}
+
 function fileToImg(file){return new Promise(res=>{compressImage(file,1400,.85).then(d=>{
   if(!d)return res(null);const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=d})})}
-const SHARE_CFG=()=>Object.assign({pos:"mid",ac:"#FFFFFF",foot:1},store.get("sd_share_cfg",{}));
-const SHARE_AC=[["#FFFFFF","ขาว"],["#FC5200","ส้ม"],["#E9B44C","ทอง"],["#5BE0B6","มิ้นต์"]];
-const SHARE_POS=[["top","บน"],["mid","กลาง"],["bot","ล่าง"]];
+function cardPen(g,cfg){const F=FONTS[cfg.font]||FONTS.def;
+  const fnt=(s,w)=>w+" "+s+"px "+F.f;
+  return{F:F,
+    txt(s,x,y,size,w,color,align,ls){g.font=fnt(size,w);g.fillStyle=color;g.textAlign=align||"left";
+      g.textBaseline="alphabetic";if(ls)g.letterSpacing=ls+"px";
+      const tw=g.measureText(s).width,x0=align==="right"?x-tw:align==="center"?x-tw/2:x;
+      this.mnx=Math.min(this.mnx===undefined?9e9:this.mnx,x0);this.mx=Math.max(this.mx||0,x0+tw);
+      g.fillText(s,x,y);if(ls)g.letterSpacing="0px"},
+    wid(s,size,w){g.font=fnt(size,w);return g.measureText(s).width},
+    clip(s,size,w,max){g.font=fnt(size,w);if(g.measureText(s).width<=max)return s;
+      while(s.length>1&&g.measureText(s+"…").width>max)s=s.slice(0,-1);return s+"…"}}}
+/* บล็อกค่าสถิติแนวตั้ง (ใช้กับกรอบเส้น/การ์ดกระจก) */
+function stackBlock(P,D,cfg,cx,y,maxw,draw){
+  let yy=y;
+  D.rows.forEach(r=>{if(draw){P.txt(r[0],cx,yy+26,26,P.F.md,"rgba(255,255,255,.78)","center");
+    P.txt(P.clip(r[1],64,P.F.hv,maxw),cx,yy+96,64,P.F.hv,"#fff","center")}yy+=112});
+  yy-=16;
+  if(D.prs.length){yy+=28;
+    if(draw)P.txt(D.T.pr,cx,yy+24,26,P.F.md,cfg.ac,"center");yy+=40;
+    D.prs.slice(0,2).forEach(p=>{if(draw)P.txt(P.clip(p,30,P.F.md,maxw),cx,yy+28,30,P.F.md,"#fff","center");yy+=42});
+    if(D.prs.length>2){if(draw)P.txt(D.T.more(D.prs.length-2),cx,yy+24,26,P.F.md,"rgba(255,255,255,.6)","center");yy+=34}}
+  return yy-y}
+/* ค่าสถิติเรียงแนวนอน (ใช้กับแถบล่าง/แถวเดียว/ตัวเลขลอย) */
+function rowBlock(P,D,cfg,x,y,w,vs,ls,div){const n=D.rows.length,GAP=30;
+  /* กว้างตามตัวเลขจริง แล้วย่อขนาดลงถ้าไม่พอ จะได้ไม่มีคำไหนโดนตัด */
+  let size=vs,ws=[];
+  for(let k=0;k<12;k++){ws=D.rows.map(r=>Math.max(P.wid(r[1],size,P.F.hv),P.wid(r[0],ls,P.F.md)));
+    if(ws.reduce((a,b)=>a+b,0)+GAP*(n-1)<=w||size<=30)break;size-=4}
+  const tot=ws.reduce((a,b)=>a+b,0),sp=n>1?Math.max(GAP,(w-tot)/(n-1)):0;
+  let cx=x;
+  D.rows.forEach((r,i)=>{
+    if(div&&i){const g=P.g;g.strokeStyle="rgba(255,255,255,.22)";g.lineWidth=2;
+      g.beginPath();g.moveTo(cx-sp/2,y-4);g.lineTo(cx-sp/2,y+size+ls+18);g.stroke()}
+    const mid=cx+ws[i]/2;
+    P.txt(r[1],mid,y+size,size,P.F.hv,"#fff","center");
+    P.txt(r[0],mid,y+size+ls+14,ls,P.F.md,"rgba(255,255,255,.75)","center");
+    cx+=ws[i]+sp});
+  return size+ls+20}
+
 async function drawShareCard(date,bgImg,cfg){
   cfg=Object.assign(SHARE_CFG(),cfg||{});
-  const W=1080,H=1920,st=sessionStats(date),xp=xpTotal(),tier=gymTierOf(xp),L=levelOf(xp);
+  const W=1080,H=1920,D=cardData(date,cfg),AC=cfg.ac||"#fff",INK="#0F1319";
   const c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
-  const AC=cfg.ac||"#fff",INK="#0F1319";
-  g.fillStyle=INK;g.fillRect(0,0,W,H);
-  if(bgImg){const s=Math.max(W/bgImg.width,H/bgImg.height),w=bgImg.width*s,h=bgImg.height*s;
-    g.drawImage(bgImg,(W-w)/2,(H-h)/2,w,h);
-    /* บางมาก แค่พอให้ตัวอักษรอ่านออก */
-    const grd=g.createLinearGradient(0,0,0,H);
-    grd.addColorStop(0,"rgba(10,13,18,.26)");grd.addColorStop(.5,"rgba(10,13,18,.10)");
-    grd.addColorStop(1,"rgba(10,13,18,.52)");g.fillStyle=grd;g.fillRect(0,0,W,H)}
-  else{const grd=g.createRadialGradient(W*.25,H*.18,80,W*.5,H*.5,H*.85);
-    grd.addColorStop(0,"#1E2533");grd.addColorStop(1,INK);g.fillStyle=grd;g.fillRect(0,0,W,H)}
-  const SANS='"Public Sans",system-ui,-apple-system,"Helvetica Neue",sans-serif';
-  if(bgImg){g.shadowColor="rgba(0,0,0,.5)";g.shadowBlur=24;g.shadowOffsetY=2}
-  const txt=(s,x,y,size,weight,color,align)=>{g.font=`${weight} ${size}px ${SANS}`;
-    g.fillStyle=color;g.textAlign=align||"left";g.textBaseline="alphabetic";g.fillText(s,x,y)};
-  const clip=(s,size,weight,max)=>{g.font=`${weight} ${size}px ${SANS}`;
-    if(g.measureText(s).width<=max)return s;
-    while(s.length>1&&g.measureText(s+"…").width>max)s=s.slice(0,-1);return s+"…"};
-  /* เอาเฉพาะค่าที่มีจริงในวันนั้น อย่างมาก 5 บรรทัด */
-  const rows=[];
-  if(st.vol>0)rows.push(["ยกรวม",Math.round(st.vol).toLocaleString()+" "+wUnit]);
-  if(st.km>0)rows.push(["ระยะทาง",n1(st.km)+" กม."]);
-  if(st.mins>0)rows.push(["เวลา",(st.mins<10?n1(st.mins):Math.round(st.mins))+" นาที"]);
-  if(!st.vol&&!st.km&&!st.mins&&st.reps)rows.push(["จำนวนครั้ง",st.reps+""]);
-  rows.push(["ท่า",st.n+""]);
-  rows.push(["เซ็ต",st.sets+""]);
-  if(st.prs.length)rows.push(["สถิติใหม่",st.prs.length+""]);
-  const R=rows.slice(0,5),PAD=52,RH=112,HEAD=84;
-  let bw=540;
-  R.forEach(r=>{g.font=`800 64px ${SANS}`;bw=Math.max(bw,g.measureText(r[1]).width+PAD*2);
-    g.font=`600 26px ${SANS}`;bw=Math.max(bw,g.measureText(r[0]).width+PAD*2)});
-  bw=Math.min(bw,W-170);
-  const bh=PAD+HEAD+R.length*RH-16+PAD,bx=(W-bw)/2;
-  const by=cfg.pos==="top"?210:cfg.pos==="bot"?H-bh-360:Math.round((H-bh)/2-70);
-  /* กรอบบางๆ แบบสตราวา */
-  g.strokeStyle=AC;g.lineWidth=7;g.lineJoin="round";
-  g.beginPath();g.roundRect(bx,by,bw,bh,12);g.stroke();
-  const cx=W/2;
-  g.letterSpacing="7px";
-  txt("STUDYDESK",cx,by+PAD+34,32,"800",AC,"center");
-  g.letterSpacing="0px";
-  R.forEach((r,i)=>{const y=by+PAD+HEAD+i*RH;
-    txt(r[0],cx,y+28,26,"600","rgba(255,255,255,.78)","center");
-    txt(r[1],cx,y+96,64,"800",r[0]==="สถิติใหม่"?AC:"#fff","center")});
-  /* บรรทัดเล็กใต้กรอบ: วันที่ + โปรแกรม */
-  const d=new Date(date+"T00:00");
-  const cap=d.toLocaleDateString(undefined,{day:"numeric",month:"long",year:"numeric"})+(st.rt?" · "+st.rt:"");
-  txt(clip(cap,28,"600",W-200),cx,by+bh+62,28,"600","rgba(255,255,255,.8)","center");
-  /* ท้ายการ์ด: ยศ + เลเวล + ชื่อ (ปิดได้) */
-  if(cfg.foot){const nm=shareName();
-    const ft=RANKS[tier].n+" · Lv."+L.n+(nm?" · "+nm:"");
-    txt(clip(ft,26,"600",W-200),cx,H-92,26,"600","rgba(255,255,255,.72)","center")}
+  const P=cardPen(g,cfg);P.g=g;await waitFont(P.F);
+  const cover=(img,blur)=>{const s=Math.max(W/img.width,H/img.height),w=img.width*s,h=img.height*s;
+    if(blur)g.filter="blur("+blur+"px)";g.drawImage(img,(W-w)/2,(H-h)/2,w,h);g.filter="none"};
+  if(!cfg.sticker){
+    g.fillStyle=INK;g.fillRect(0,0,W,H);
+    if(bgImg){cover(bgImg,0);
+      const grd=g.createLinearGradient(0,0,0,H);
+      grd.addColorStop(0,"rgba(10,13,18,.26)");grd.addColorStop(.5,"rgba(10,13,18,.10)");
+      grd.addColorStop(1,"rgba(10,13,18,.52)");g.fillStyle=grd;g.fillRect(0,0,W,H)}
+    else{const grd=g.createRadialGradient(W*.25,H*.18,80,W*.5,H*.5,H*.85);
+      grd.addColorStop(0,"#1E2533");grd.addColorStop(1,INK);g.fillStyle=grd;g.fillRect(0,0,W,H)}}
+  g.shadowColor="rgba(0,0,0,.55)";g.shadowBlur=24;g.shadowOffsetY=2;
+  const lay=(LAYOUTS[cfg.lay]||LAYOUTS.frame)(P,g,D,cfg,W,H,bgImg,cover);
   g.shadowColor="transparent";g.shadowBlur=0;g.shadowOffsetY=0;
-  return c}
+  if(!cfg.sticker)return c;
+  /* สติกเกอร์: ตัดเฉพาะส่วนที่วาด เหลือพื้นใสไว้แปะบนวิดีโอ */
+  const pad=36,x=Math.max(0,lay.x-pad),y=Math.max(0,lay.y-pad);
+  const w=Math.min(W-x,lay.w+pad*2),h=Math.min(H-y,lay.h+pad*2);
+  const s=document.createElement("canvas");s.width=Math.round(w);s.height=Math.round(h);
+  const sg=s.getContext("2d");
+  if(cfg.lay!=="bar"&&cfg.lay!=="glass"){sg.fillStyle="rgba(12,15,20,.56)";
+    sg.beginPath();sg.roundRect(0,0,s.width,s.height,40);sg.fill()}
+  sg.drawImage(c,x,y,w,h,0,0,w,h);return s}
+
+const LAYOUTS={
+  /* กรอบเส้นบางแบบสตราวา */
+  frame(P,g,D,cfg,W,H){const PAD=52,HEAD=84;
+    let bw=540;D.rows.forEach(r=>{bw=Math.max(bw,P.wid(r[1],64,P.F.hv)+PAD*2,P.wid(r[0],26,P.F.md)+PAD*2)});
+    D.prs.slice(0,2).forEach(p=>{bw=Math.max(bw,Math.min(P.wid(p,30,P.F.md)+PAD*2,W-170))});
+    bw=Math.min(bw,W-170);
+    const inner=bw-PAD*2,bh=PAD+HEAD+stackBlock(P,D,cfg,0,0,inner,false)+PAD;
+    const bx=(W-bw)/2,by=cfg.pos==="top"?210:cfg.pos==="bot"?H-bh-360:Math.round((H-bh)/2-70),cx=W/2;
+    g.strokeStyle=cfg.ac;g.lineWidth=7;g.lineJoin="round";
+    g.beginPath();g.roundRect(bx,by,bw,bh,12);g.stroke();
+    P.txt("STUDYDESK",cx,by+PAD+34,32,P.F.hv,cfg.ac,"center",7);
+    stackBlock(P,D,cfg,cx,by+PAD+HEAD,inner,true);
+    P.txt(P.clip(D.cap,28,P.F.md,W-200),cx,by+bh+62,28,P.F.md,"rgba(255,255,255,.85)","center");
+    const fy=cfg.sticker?by+bh+112:H-92;
+    if(D.foot)P.txt(P.clip(D.foot,26,P.F.md,W-200),cx,fy,26,P.F.md,"rgba(255,255,255,.75)","center");
+    return{x:bx,y:by,w:bw,h:(D.foot?fy+12:by+bh+74)-by}},
+  /* แถบทึบพาดขอบล่าง (หรือขอบบน) */
+  bar(P,g,D,cfg,W,H){const PAD=74;
+    let bh=PAD+40+112+(D.prs.length?48:0)+(D.foot?44:0)+PAD-10;
+    const top=cfg.pos==="top",by=top?0:H-bh;
+    const grd=g.createLinearGradient(0,top?0:by,0,top?bh:H);
+    grd.addColorStop(top?0:1,"rgba(8,11,15,.92)");grd.addColorStop(top?1:0,"rgba(8,11,15,.72)");
+    g.shadowColor="transparent";g.fillStyle=grd;g.fillRect(0,by,W,bh);
+    g.shadowColor="rgba(0,0,0,.45)";g.shadowBlur=18;
+    g.strokeStyle=cfg.ac;g.lineWidth=6;g.beginPath();
+    g.moveTo(0,top?bh-3:by+3);g.lineTo(W,top?bh-3:by+3);g.stroke();
+    let y=by+PAD-20;
+    P.txt("STUDYDESK",PAD,y,28,P.F.hv,cfg.ac,"left",6);
+    P.txt(P.clip(D.cap,26,P.F.md,W-PAD*2-300),W-PAD,y,26,P.F.md,"rgba(255,255,255,.8)","right");
+    y+=36;y+=rowBlock(P,D,cfg,PAD,y,W-PAD*2,58,24,false);
+    if(D.prs.length){P.txt(P.clip(D.T.pr+" · "+D.prs[0],28,P.F.md,W-PAD*2),PAD,y+30,28,P.F.md,cfg.ac);y+=48}
+    if(D.foot)P.txt(P.clip(D.foot,25,P.F.md,W-PAD*2),PAD,y+28,25,P.F.md,"rgba(255,255,255,.7)");
+    return{x:0,y:by,w:W,h:bh}},
+  /* ไม่มีกรอบ ตัวเลขลอยชิดซ้ายล่าง */
+  float(P,g,D,cfg,W,H){const PAD=84,top=cfg.pos==="top";
+    const big=D.rows[0],rest=D.rows.slice(1);
+    let bh=34+124+(rest.length?104:0)+(D.prs.length?42*Math.min(2,D.prs.length)+48:0)+40+(D.foot?40:0);
+    let y=top?240:H-260-bh;const y0=y;
+    P.txt("STUDYDESK",PAD,y,28,P.F.hv,cfg.ac,"left",6);y+=30;
+    const bw=P.wid(big[1],112,P.F.hv);
+    P.txt(P.clip(big[1],112,P.F.hv,W-PAD*2),PAD,y+100,112,P.F.hv,"#fff");
+    P.txt(big[0],PAD+Math.min(bw,W-PAD*2)+18,y+100,32,P.F.md,cfg.ac);
+    y+=124;
+    if(rest.length){let x=PAD;rest.forEach(r=>{
+      const w=Math.max(P.wid(r[1],48,P.F.hv),P.wid(r[0],24,P.F.md));
+      P.txt(r[1],x,y+48,48,P.F.hv,"#fff");P.txt(r[0],x,y+82,24,P.F.md,"rgba(255,255,255,.75)");
+      x+=w+54});y+=104}
+    if(D.prs.length){y+=10;P.txt(D.T.pr,PAD,y+26,26,P.F.md,cfg.ac);y+=38;
+      D.prs.slice(0,2).forEach(p=>{P.txt(P.clip(p,28,P.F.md,W-PAD*2),PAD,y+28,28,P.F.md,"#fff");y+=42})}
+    P.txt(P.clip(D.cap,28,P.F.md,W-PAD*2),PAD,y+30,28,P.F.md,"rgba(255,255,255,.85)");y+=40;
+    if(D.foot){P.txt(P.clip(D.foot,25,P.F.md,W-PAD*2),PAD,y+28,25,P.F.md,"rgba(255,255,255,.7)");y+=40}
+    return{x:Math.max(0,P.mnx-26),y:y0-40,w:Math.min(W,P.mx-P.mnx+52),h:y-y0+50}},
+  /* การ์ดกระจกเบลอ */
+  glass(P,g,D,cfg,W,H,bgImg,cover){const PAD=56,HEAD=84;
+    let bw=600;D.rows.forEach(r=>{bw=Math.max(bw,P.wid(r[1],64,P.F.hv)+PAD*2,P.wid(r[0],26,P.F.md)+PAD*2)});
+    D.prs.slice(0,2).forEach(p=>{bw=Math.max(bw,Math.min(P.wid(p,30,P.F.md)+PAD*2,W-140))});
+    bw=Math.min(bw,W-140);
+    const inner=bw-PAD*2,bh=PAD+HEAD+stackBlock(P,D,cfg,0,0,inner,false)+PAD+70;
+    const bx=(W-bw)/2,by=cfg.pos==="top"?200:cfg.pos==="bot"?H-bh-300:Math.round((H-bh)/2-50),cx=W/2;
+    g.save();g.shadowColor="transparent";
+    g.beginPath();g.roundRect(bx,by,bw,bh,36);g.clip();
+    if(bgImg)cover(bgImg,30);else{g.fillStyle="#242C3A";g.fillRect(bx,by,bw,bh)}
+    g.fillStyle="rgba(16,20,28,.42)";g.fillRect(bx,by,bw,bh);
+    g.restore();
+    g.save();g.shadowColor="transparent";g.strokeStyle="rgba(255,255,255,.4)";g.lineWidth=3;
+    g.beginPath();g.roundRect(bx+1.5,by+1.5,bw-3,bh-3,36);g.stroke();g.restore();
+    g.shadowColor="rgba(0,0,0,.45)";g.shadowBlur=20;
+    P.txt("STUDYDESK",cx,by+PAD+34,32,P.F.hv,cfg.ac,"center",7);
+    stackBlock(P,D,cfg,cx,by+PAD+HEAD,inner,true);
+    P.txt(P.clip(D.cap,28,P.F.md,inner),cx,by+bh-72,28,P.F.md,"rgba(255,255,255,.9)","center");
+    if(D.foot)P.txt(P.clip(D.foot,25,P.F.md,inner),cx,by+bh-32,25,P.F.md,"rgba(255,255,255,.75)","center");
+    return{x:bx,y:by,w:bw,h:bh}},
+  /* แถวเดียวแนวนอน เบาที่สุด */
+  row(P,g,D,cfg,W,H){const PAD=70,top=cfg.pos==="top";
+    const keep=D.rows.slice(0,3),D2=Object.assign({},D,{rows:keep});
+    let bh=34+100+40+(D.prs.length?44:0)+(D.foot?38:0);
+    const y0=top?230:H-230-bh;let y=y0;
+    P.txt("STUDYDESK",W/2,y,28,P.F.hv,cfg.ac,"center",7);y+=34;
+    y+=rowBlock(P,D2,cfg,PAD,y,W-PAD*2,62,24,true);
+    P.txt(P.clip(D.cap,28,P.F.md,W-PAD*2),W/2,y+36,28,P.F.md,"rgba(255,255,255,.85)","center");y+=46;
+    if(D.prs.length){P.txt(P.clip(D.T.pr+" · "+D.prs[0],28,P.F.md,W-PAD*2),W/2,y+28,28,P.F.md,cfg.ac,"center");y+=44}
+    if(D.foot){P.txt(P.clip(D.foot,25,P.F.md,W-PAD*2),W/2,y+26,25,P.F.md,"rgba(255,255,255,.7)","center");y+=38}
+    return{x:Math.max(0,P.mnx-28),y:y0-40,w:Math.min(W,P.mx-P.mnx+56),h:y-y0+40}}};
+
 function shareSheet(date){const st=sessionStats(date);
   if(!st.n){toast("วันนี้ยังไม่มีบันทึกให้แชร์");return}
-  let bg=null,cfg=SHARE_CFG();
-  const chips=(id,list,cur,key)=>`<div class="chips" id="${id}">${list.map(o=>
-    `<button class="chip${o[0]===cur?" on":""}" data-v="${o[0]}">${key==="ac"?`<span class="cd" style="background:${o[0]}"></span>`:""}${o[1]}</button>`).join("")}</div>`;
+  addCardFonts();
+  let bg=null,cfg=SHARE_CFG(),cv=null;
+  const chips=(id,list,cur)=>`<div class="chips" id="${id}">${list.map(o=>
+    `<button class="chip${o[0]===cur?" on":""}" data-v="${o[0]}">${esc(o[1])}</button>`).join("")}</div>`;
   openSheet(`<h3>แชร์ผลการฝึก</h3>
     <div class="hintline">ใส่รูปของคุณเป็นพื้นหลัง แล้ววางค่าจากแอปทับบางๆ · สตอรี่ 9:16</div>
     <button class="photobtn" id="shBg">📷 ใส่รูปของคุณ</button>
     <input type="file" id="shFile" accept="image/*" hidden>
     <div class="shprev" id="shPrev"><div class="empty" style="padding:40px">กำลังวาดการ์ด…</div></div>
-    <label class="fl">ตำแหน่งกรอบ</label>${chips("shPos",SHARE_POS,cfg.pos,"pos")}
-    <label class="fl">สีกรอบ</label>${chips("shAc",SHARE_AC,cfg.ac,"ac")}
+    <label class="fl">แบบกรอบ</label>${chips("shLay",SHARE_LAYS,cfg.lay)}
+    <label class="fl">ตำแหน่ง</label>${chips("shPos",[["top","บน"],["mid","กลาง"],["bot","ล่าง"]],cfg.pos)}
+    <label class="fl">สี</label>
+    <div class="swrow" id="shSw">${SHARE_SW.map(c=>
+      `<button class="sw${c.toLowerCase()===cfg.ac.toLowerCase()?" on":""}" data-v="${c}" style="background:${c}"></button>`).join("")}</div>
+    <input type="range" class="huebar" id="shHue" min="0" max="360" value="0" aria-label="เลือกเฉดสี">
+    <label class="fl">ฟอนต์</label>${chips("shFont",Object.keys(FONTS).map(k=>[k,FONTS[k].nm]),cfg.font)}
+    <label class="fl">ภาษาบนการ์ด</label>${chips("shLang",[["th","ไทย"],["en","English"]],cfg.lang)}
     <label class="fl">ชื่อท้ายการ์ด (ไม่บังคับ)</label>
     <input id="shName" maxlength="24" placeholder="เช่น @yourname" value="${esc(shareName())}">
     <div class="chips" style="margin-top:8px"><button class="chip${cfg.foot?" on":""}" id="shFoot">แสดงยศ + เลเวล</button></div>
+    <button class="photobtn" id="shSticker" style="margin-top:14px">🎬 บันทึกสติกเกอร์พื้นใส (ไว้แปะวิดีโอ)</button>
     <div class="row2"><button class="cancel" id="mCancel">ปิด</button><button class="save" id="shGo">แชร์ / บันทึก</button></div>`,"big");
-  let cv=null;
   const draw=async()=>{cv=await drawShareCard(date,bg,cfg);
     const box=$("#shPrev");if(!box)return;
     box.innerHTML=`<img src="${cv.toDataURL("image/png")}" alt="การ์ดผลการฝึก">`};
@@ -3399,7 +3556,12 @@ function shareSheet(date){const st=sessionStats(date);
     w.onclick=e=>{const b=e.target.closest(".chip");if(!b)return;
       cfg[key]=b.dataset.v;save();
       [...w.children].forEach(x=>x.classList.toggle("on",x===b));draw()}};
-  pick("shPos","pos");pick("shAc","ac");
+  pick("shLay","lay");pick("shPos","pos");pick("shFont","font");pick("shLang","lang");
+  const markSw=()=>[...$("#shSw").children].forEach(x=>
+    x.classList.toggle("on",(x.dataset.v||"").toLowerCase()===cfg.ac.toLowerCase()));
+  $("#shSw").onclick=e=>{const b=e.target.closest(".sw");if(!b)return;
+    cfg.ac=b.dataset.v;save();markSw();draw()};
+  $("#shHue").oninput=e=>{cfg.ac=hsl2hex(+e.target.value,.82,.62);save();markSw();draw()};
   $("#shFoot").onclick=e=>{cfg.foot=cfg.foot?0:1;save();
     e.currentTarget.classList.toggle("on",!!cfg.foot);draw()};
   $("#shName").onchange=e=>{store.set("sd_share_name",e.target.value.trim());draw()};
@@ -3408,15 +3570,16 @@ function shareSheet(date){const st=sessionStats(date);
     $("#shBg").textContent="กำลังใส่รูป…";bg=await fileToImg(f);await draw();
     $("#shBg").textContent=bg?"📷 เปลี่ยนรูป":"📷 ใส่รูปของคุณ"};
   $("#mCancel").onclick=closeSheet;
-  $("#shGo").onclick=()=>{if(!cv)return;
-    cv.toBlob(async b=>{if(!b)return;
-      const f=new File([b],"studydesk-"+date+".png",{type:"image/png"});
-      try{if(navigator.canShare&&navigator.canShare({files:[f]})){
-        await navigator.share({files:[f],title:"ผลการฝึก "+date});return}}catch(err){}
-      const a=document.createElement("a");a.href=URL.createObjectURL(b);
-      a.download="studydesk-"+date+".png";document.body.appendChild(a);a.click();
-      setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},400);
-      toast("บันทึกรูปแล้ว · หรือกดค้างที่รูปด้านบนเพื่อเซฟ")},"image/png")}}
+  const out=(canvas,name,msg)=>canvas.toBlob(async b=>{if(!b)return;
+    const f=new File([b],name,{type:"image/png"});
+    try{if(navigator.canShare&&navigator.canShare({files:[f]})){
+      await navigator.share({files:[f],title:"ผลการฝึก "+date});return}}catch(err){}
+    const a=document.createElement("a");a.href=URL.createObjectURL(b);
+    a.download=name;document.body.appendChild(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},400);toast(msg)},"image/png");
+  $("#shGo").onclick=()=>{if(cv)out(cv,"studydesk-"+date+".png","บันทึกรูปแล้ว · หรือกดค้างที่รูปด้านบนเพื่อเซฟ")};
+  $("#shSticker").onclick=async()=>{const s=await drawShareCard(date,null,Object.assign({},cfg,{sticker:1}));
+    out(s,"studydesk-sticker-"+date+".png","บันทึกสติกเกอร์แล้ว · เปิด IG Story → เพิ่มรูปจากคลัง แล้วลากวางบนวิดีโอได้เลย")}}
 
 /* ---- โปรแกรมฝึก (routines) · sd_wroutines:[{id,name,exIds}] ---- */
 const ROUTINE_PRESETS=[

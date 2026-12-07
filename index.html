@@ -1081,6 +1081,7 @@ body.lb-editing .nav{display:none}
 "use strict";
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const DAY=864e5;
+const APP_VER="v18";
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
   set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(window.__sdOnChange){try{window.__sdOnChange()}catch(e){}}}};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -3637,8 +3638,16 @@ function openAccount(){const u=window.sdUser&&window.sdUser();const cfg=window.s
     ${!isStandalone()?`<label class="fl" style="margin-top:12px">ติดตั้งเป็นแอป</label>
       <div class="hintline">${isIOS()?"เปิดใน Safari → ปุ่มแชร์ ↑ → \"เพิ่มไปยังหน้าจอโฮม\"":"กดปุ่มด้านล่างเพื่อติดตั้ง"}</div>
       ${!isIOS()?`<button class="photobtn" id="acInstall">📲 ติดตั้งแอป</button>`:""}`:`<div class="synced" style="margin-top:12px">✅ กำลังใช้งานแบบติดตั้งแล้ว</div>`}
+    <label class="fl" style="margin-top:12px">เวอร์ชันแอป</label>
+    <div class="hintline">ตอนนี้ใช้ <b>${APP_VER}</b> · ถ้าอัปเดตแล้วของใหม่ยังไม่ขึ้น กดปุ่มนี้</div>
+    <button class="photobtn" id="acUpd">🔄 โหลดเวอร์ชันล่าสุด</button>
     <div class="row2" style="margin-top:14px"><button class="cancel" id="mCancel">ปิด</button></div>`);
   $("#mCancel").onclick=closeSheet;
+  $("#acUpd").onclick=async()=>{toast("กำลังโหลดเวอร์ชันล่าสุด…");
+    try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}
+      if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();
+        await Promise.all(rs.map(r=>r.unregister()))}}catch(e){}
+    location.replace(location.pathname+"?v="+Date.now())};
   $("#acCustomize").onclick=()=>{closeSheet();enterEdit()};
   $("#acTabs").onclick=()=>{closeSheet();openNavCfg()};
   $("#acExport").onclick=exportBackup;
@@ -3661,7 +3670,16 @@ setInterval(checkReminders,30000);checkReminders();
 
 <!-- Service worker: offline + installable -->
 <script>
-if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+if("serviceWorker" in navigator){window.addEventListener("load",function(){
+  var had=!!navigator.serviceWorker.controller,done=false;
+  navigator.serviceWorker.register("sw.js").then(function(reg){
+    /* มีเวอร์ชันใหม่เข้ามาคุมแทน = รีโหลดให้เองรอบเดียว */
+    if(had)navigator.serviceWorker.addEventListener("controllerchange",function(){
+      if(done)return;done=true;location.reload()});
+    var upd=function(){try{reg.update()}catch(e){}};
+    upd();setInterval(upd,30*60*1000);
+    document.addEventListener("visibilitychange",function(){if(!document.hidden)upd()});
+  }).catch(function(){})})}
 </script>
 <!-- Your Firebase project config (edit firebase-config.js; leave as-is to run local-only) -->
 <script src="firebase-config.js"></script>

@@ -1,9 +1,9 @@
 /* StudyDesk service worker — offline app shell + installable PWA */
-const CACHE = "studydesk-v22";
+const CACHE = "studydesk-v23";
 const CORE = [
   "./", "./index.html", "./manifest.webmanifest",
   "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png",
-  "./firebase-config.js", "./sync.js"
+  "./firebase-config.js", "./sync.js", "./gcal-sync.gs"
 ];
 
 self.addEventListener("install", (e) => {

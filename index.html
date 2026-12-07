@@ -157,6 +157,7 @@ a{color:inherit}
 .pill.place{background:var(--surface-2);color:var(--ink-2)}
 .mini-ic{display:inline-flex;align-items:center;gap:3px}
 .task .cal{flex:none;text-decoration:none;color:var(--accent);font-size:1.02rem;padding:2px 3px;margin-top:1px}
+.task span.cal{font-size:.78rem;opacity:.45}
 .thumb{width:40px;height:40px;border-radius:8px;object-fit:cover;flex:none;border:1px solid var(--line)}
 .empty{text-align:center;color:var(--ink-3);font-size:.9rem;padding:30px 20px}
 .empty .big{font-size:1.7rem;margin-bottom:6px}
@@ -1089,9 +1090,10 @@ body.lb-editing .nav{display:none}
 "use strict";
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const DAY=864e5;
-const APP_VER="v22";
+const APP_VER="v23";
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
-  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(window.__sdOnChange){try{window.__sdOnChange()}catch(e){}}}};
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(window.__sdOnChange){try{window.__sdOnChange()}catch(e){}}
+    if(window.__sdGcHook){try{window.__sdGcHook(k)}catch(e){}}}};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const dk=d=>{const x=d||new Date();return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`};
 const todayKey=()=>dk();
@@ -1155,6 +1157,8 @@ let exams=store.get("sd_exams",[]),tasks=store.get("sd_tasks",[]),projects=store
 let curQuad="q2",projFilter="",selDay=todayKey(),matrixMode=false,curMonth=monthKey(todayKey()),projTypeF="";
 let manualSort=store.get("sd_manualsort",false);
 let shifts=store.get("sd_shifts",[]);
+/* Google Calendar 2-way sync state — links: eventId → {k:"t"|"e", id, h:hash ที่ส่งล่าสุด, u:updated ของอีเวนต์} */
+let gc=Object.assign({url:"",key:"",on:false,links:{},last:0,err:"",held:[]},store.get("sd_gcal",{})||{});
 const saveExams=()=>store.set("sd_exams",exams),saveTasks=()=>store.set("sd_tasks",tasks),
   saveProjects=()=>store.set("sd_projects",projects),saveHabits=()=>store.set("sd_habits",habits),saveTx=()=>store.set("sd_tx",txs),
   saveShifts=()=>store.set("sd_shifts",shifts);
@@ -1455,7 +1459,7 @@ function renderExams(){const strip=$("#examStrip");const now=new Date();now.setH
     const el=document.createElement("div");el.className="exam "+cls;
     el.innerHTML=`<button class="x" aria-label="Remove">✕</button><div class="d">${d<0?"—":d}<small>${d===1?"day":"days"}</small></div>
       <div class="nm">${esc(e.name)}</div><div class="dt">${new Date(e.date+"T00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"})}
-      <a class="cal" href="${gcal(e.name,e.date,"Exam")}" target="_blank" rel="noopener">＋cal</a></div>`;
+      ${gcOn()?"":`<a class="cal" href="${gcal(e.name,e.date,"Exam")}" target="_blank" rel="noopener">＋cal</a>`}</div>`;
     el.querySelector(".x").onclick=ev=>{ev.stopPropagation();exams=exams.filter(x=>x.id!==e.id);saveExams();renderExams()};
     el.querySelector(".nm").onclick=()=>examModal(e);el.querySelector(".d").onclick=()=>examModal(e);
     strip.appendChild(el)})}
@@ -1658,7 +1662,7 @@ function taskLine(t,drag){const li=document.createElement("li");li.className="ta
   if(t.due){const d=Math.round((new Date(t.due+"T00:00")-now)/DAY);const over=d<0&&!t.done;
     if(over)meta+=`<span class="pill over">${-d}d overdue</span>`;
     if(t.time)meta+=`<span class="pill place">🕐 ${esc(t.time)}</span>`;
-    cal=`<a class="cal" href="${taskCalUrl(t)}" target="_blank" rel="noopener" title="Add to Google Calendar">📅</a>`}
+    cal=gcOn()?(gc.links[gcEid("t",t.id)]?`<span class="cal" title="sync กับ Google Calendar แล้ว">🔄</span>`:""):`<a class="cal" href="${taskCalUrl(t)}" target="_blank" rel="noopener" title="Add to Google Calendar">📅</a>`}
   if(t.proj){const p=projects.find(x=>x.id===t.proj);if(p)meta+=`<span class="pill proj">${esc(p.name)}</span>`}
   if(t.place)meta+=`<span class="pill place">📍 ${esc(t.place)}</span>`;
   if(t.notes)meta+=`<span class="mini-ic">📝</span>`;
@@ -3919,6 +3923,8 @@ function openAccount(){const u=window.sdUser&&window.sdUser();const cfg=window.s
     <label class="fl" style="margin-top:12px">ปรับแต่งหน้าตา</label>
     <button class="photobtn" id="acCustomize">🧩 จัดบล็อกในแต่ละหน้า</button>
     <button class="photobtn" id="acTabs">📱 แถบล่าง &amp; เปิด-ปิดแท็บ</button>
+    <label class="fl" style="margin-top:12px">เชื่อมต่อ</label>
+    <button class="photobtn" id="acGcal">📅 Google Calendar · sync 2 ทาง ${gcOn()?"<b style=\"color:var(--green)\">● เปิดอยู่</b>":""}</button>
     <label class="fl" style="margin-top:12px">สำรอง / กู้คืนข้อมูล</label>
     <button class="photobtn" id="acExport">⬇️ ดาวน์โหลดไฟล์สำรอง (.json)</button>
     <button class="photobtn" id="acImport">⬆️ กู้คืนจากไฟล์</button>
@@ -3938,6 +3944,7 @@ function openAccount(){const u=window.sdUser&&window.sdUser();const cfg=window.s
     location.replace(location.pathname+"?v="+Date.now())};
   $("#acCustomize").onclick=()=>{closeSheet();enterEdit()};
   $("#acTabs").onclick=()=>{closeSheet();openNavCfg()};
+  $("#acGcal").onclick=openGcal;
   $("#acExport").onclick=exportBackup;
   $("#acImport").onclick=()=>$("#acFile").click();
   $("#acFile").onchange=e=>{const f=e.target.files[0];if(f)importBackup(f)};
@@ -3945,6 +3952,144 @@ function openAccount(){const u=window.sdUser&&window.sdUser();const cfg=window.s
   const lo=$("#acLogout");if(lo)lo.onclick=()=>{closeSheet();window.sdLogout&&window.sdLogout()};
   const ins=$("#acInstall");if(ins)ins.onclick=async()=>{if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null;closeSheet()}else toast("ติดตั้งไม่พร้อมใช้งานตอนนี้")}}
 $("#account").onclick=openAccount;
+
+/* ===== Google Calendar · sync 2 ทาง =====
+   แอป → ปฏิทิน: งาน (ที่มีวันที่) + วันสอบ ถูกสร้าง/แก้/ลบในปฏิทินตามแอป
+   ปฏิทิน → แอป: ลบอีเวนต์ในปฏิทิน = ลบในแอป · แก้ชื่อ/วัน/เวลา/สถานที่ = แก้ในแอป
+   ทำงานผ่าน Apps Script ของผู้ใช้เอง (gcal-sync.gs) ไม่ต้องล็อกอินซ้ำทุกชั่วโมง */
+const saveGc=()=>store.set("sd_gcal",gc);
+function gcOn(){return !!(gc.on&&gc.url&&gc.key)}
+/* id อีเวนต์ต้องเป็น base32hex (0-9 a-v) → "sd" + ชนิด + hex ของ id ในแอป (กำหนดเองได้ = ไม่ซ้ำแม้ 2 เครื่อง sync พร้อมกัน) */
+function gcEid(k,id){return "sd"+k+[...String(id)].map(c=>c.charCodeAt(0).toString(16).padStart(2,"0")).join("")}
+function gcHash(o){const s=JSON.stringify(o);let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)}
+function gcTz(){try{return Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){return "Asia/Bangkok"}}
+function gcWhen(date,time,mins){const[Y,M,D]=date.split("-").map(Number);
+  if(time){const[h,m]=time.split(":").map(Number);const s=new Date(Y,M-1,D,h,m),e=new Date(s.getTime()+(mins||60)*6e4);
+    const iso=x=>`${dk(x)}T${String(x.getHours()).padStart(2,"0")}:${String(x.getMinutes()).padStart(2,"0")}:00`;
+    return{start:{dateTime:iso(s),timeZone:gcTz()},end:{dateTime:iso(e),timeZone:gcTz()}}}
+  return{start:{date},end:{date:dk(new Date(Y,M-1,D+1))}}}
+function gcTaskEv(t){const proj=t.proj?projects.find(p=>p.id===t.proj):null;
+  return Object.assign({summary:(t.done?"✓ ":"")+t.t,location:t.place||"",
+    description:[t.notes,proj?("โปรเจกต์ · "+proj.name):"","— StudyDesk"].filter(Boolean).join("\n"),
+    extendedProperties:{private:{sd:"1",sdk:"t",sdid:t.id}}},gcWhen(t.due,t.time,t.dur))}
+function gcExamEv(e){return Object.assign({summary:"📝 "+e.name,description:"วันสอบ — StudyDesk",
+    extendedProperties:{private:{sd:"1",sdk:"e",sdid:e.id}}},gcWhen(e.date,"",0))}
+/* สิ่งที่ควรอยู่ในปฏิทินตอนนี้ — ของเก่าเกิน 7 วันที่ยังไม่เคย sync จะไม่ถูกดันขึ้นไป (กันปฏิทินรก) */
+function gcItems(){const out={},min=dk(new Date(Date.now()-7*DAY));
+  tasks.forEach(t=>{if(!t.due)return;const eid=gcEid("t",t.id);if(!gc.links[eid]&&t.due<min)return;
+    out[eid]={k:"t",id:t.id,ev:gcTaskEv(t)}});
+  exams.forEach(e=>{if(!e.date)return;const eid=gcEid("e",e.id);if(!gc.links[eid]&&e.date<min)return;
+    out[eid]={k:"e",id:e.id,ev:gcExamEv(e)}});
+  return out}
+function gcFromEv(ev){const s=ev.start||{},en=ev.end||{};let date="",time="",dur=0;
+  if(s.date)date=s.date;
+  else if(s.dateTime){const d=new Date(s.dateTime);date=dk(d);time=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+    if(en.dateTime)dur=Math.round((new Date(en.dateTime)-d)/6e4)}
+  return{title:(ev.summary||"").replace(/^\s*(✓|📝)\s*/,"").trim(),date,time,dur,place:ev.location||""}}
+async function gcPost(body){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),40000);
+  try{/* ไม่ใส่ header เอง → เป็น simple request ไม่ติด CORS preflight ของ Apps Script */
+    const r=await fetch(gc.url,{method:"POST",body:JSON.stringify(Object.assign({key:gc.key},body)),signal:ctl.signal,cache:"no-store"});
+    const txt=await r.text();
+    try{return JSON.parse(txt)}catch(e){throw new Error("Apps Script ตอบกลับไม่ใช่ JSON — เช็กว่า Deploy เป็น Web app และ Who has access = Anyone")}}
+  finally{clearTimeout(to)}}
+function gcRemoveLocal(L){if(L.k==="t"){delPhoto(L.id);tasks=tasks.filter(x=>x.id!==L.id)}
+  else if(L.k==="e")exams=exams.filter(x=>x.id!==L.id)}
+/* ปฏิทิน → แอป */
+function gcApplyPull(events,skip){const map=new Map(events.map(e=>[e.id,e]));const gone=[];let edits=0;
+  for(const[eid,L]of Object.entries(gc.links)){if(skip.has(eid))continue;const ev=map.get(eid);
+    if(!ev||ev.status==="cancelled"){gone.push(eid);continue}
+    if(ev.updated===L.u)continue;
+    const f=gcFromEv(ev);let built=null;
+    if(L.k==="t"){const t=tasks.find(x=>x.id===L.id);if(t&&f.date){
+      if(f.title)t.t=f.title;
+      if(t.due!==f.date){t.due=f.date;delete t.carried;delete t.origDue}
+      t.time=f.time;t.place=f.place;if(f.time&&f.dur>0)t.dur=f.dur;else delete t.dur;built=gcTaskEv(t)}}
+    else if(L.k==="e"){const x=exams.find(e=>e.id===L.id);if(x&&f.date){if(f.title)x.name=f.title;x.date=f.date;built=gcExamEv(x)}}
+    if(built){built.id=eid;L.h=gcHash(built);edits++}
+    L.u=ev.updated}
+  /* กันพลาด: หายพร้อมกันเกินครึ่ง (เช่นเปลี่ยนปฏิทิน/สคริปต์) → พักไว้ให้ผู้ใช้ยืนยันเอง */
+  const n=Object.keys(gc.links).length;let removed=0;
+  if(gone.length>5&&gone.length>n/2){gc.held=gone}
+  else{gc.held=[];gone.forEach(eid=>{gcRemoveLocal(gc.links[eid]);delete gc.links[eid];removed++})}
+  return{removed,edits}}
+let gcBusy=false,gcAgain=false,gcT=null;
+function gcSchedule(ms){if(!gcOn())return;clearTimeout(gcT);gcT=setTimeout(()=>gcSync(),ms==null?2500:ms)}
+async function gcSync(manual){if(!gcOn())return false;if(gcBusy){gcAgain=true;return false}
+  if(!navigator.onLine){if(manual)toast("ออฟไลน์อยู่ — จะ sync ให้เมื่อกลับมาออนไลน์");return false}
+  gcBusy=true;let ok=false;
+  try{const items=gcItems(),ups=[],dels=[];
+    for(const[eid,it]of Object.entries(items)){it.ev.id=eid;it.h=gcHash(it.ev);const L=gc.links[eid];if(!L||L.h!==it.h)ups.push(it)}
+    for(const eid of Object.keys(gc.links))if(!items[eid])dels.push(eid);
+    const res=await gcPost({upserts:ups.map(i=>i.ev),deletes:dels});
+    if(!res||!res.ok)throw new Error((res&&res.err)||"เชื่อมต่อไม่สำเร็จ");
+    const done=res.done||{},failed=Object.entries(res.failed||{});
+    ups.forEach(i=>{const u=done[i.ev.id];if(u&&u!=="deleted")gc.links[i.ev.id]={k:i.k,id:i.id,h:i.h,u}});
+    dels.forEach(eid=>{if(done[eid])delete gc.links[eid]});
+    let r={removed:0,edits:0};
+    if(Array.isArray(res.events))r=gcApplyPull(res.events,new Set(ups.map(i=>i.ev.id)));
+    gc.last=Date.now();gc.err=failed.length?`ส่งไม่สำเร็จ ${failed.length} รายการ: ${failed[0][1]}`:"";saveGc();
+    if(r.removed||r.edits){saveTasks();saveExams();renderTasks();renderExams();
+      toast(`📅 จาก Google Calendar: ${r.removed?`ลบ ${r.removed}`:""}${r.removed&&r.edits?" · ":""}${r.edits?`แก้ ${r.edits}`:""} รายการ`)}
+    else if(manual)toast(ups.length||dels.length?`sync แล้ว ✓ (ส่ง ${ups.length+dels.length} รายการ)`:"sync แล้ว ✓ ตรงกันหมด");
+    ok=true}
+  catch(e){gc.err=e.name==="AbortError"?"หมดเวลารอ Apps Script":String(e.message||e);saveGc();if(manual)toast("sync ไม่สำเร็จ: "+gc.err)}
+  finally{gcBusy=false;if(gcAgain){gcAgain=false;gcSchedule(400)}}
+  return ok}
+window.__sdGcHook=k=>{if(k==="sd_tasks"||k==="sd_exams"||k==="sd_projects")gcSchedule()};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)gcSchedule(300)});
+window.addEventListener("online",()=>gcSchedule(300));
+setInterval(()=>{if(!document.hidden)gcSchedule(0)},120000);
+gcSchedule(1200);
+
+let gcScript="";
+function openGcal(){
+  if(!gcScript)fetch("gcal-sync.gs",{cache:"no-cache"}).then(r=>r.ok?r.text():"").then(t=>gcScript=t).catch(()=>{});
+  const n=Object.keys(gc.links).length;
+  const last=gc.last?new Date(gc.last).toLocaleString("th-TH",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"ยังไม่เคย";
+  openSheet(`<h3>Google Calendar · sync 2 ทาง</h3>
+    <div class="hintline" style="margin-bottom:10px">งานที่มีวันที่ + วันสอบ จะไปอยู่ในปฏิทินเอง · <b>ลบในแอป = ลบในปฏิทิน · ลบในปฏิทิน = ลบในแอป</b> · แก้ชื่อ/วัน/เวลา/สถานที่ในปฏิทินก็กลับมาที่แอป</div>
+    <div class="togrow"><span>เปิด sync อัตโนมัติ<small>เช็กทุกครั้งที่เปิดแอป และทุก 2 นาทีระหว่างใช้</small></span>
+      <label class="switch"><input type="checkbox" id="gcSw" ${gc.on?"checked":""}><i></i></label></div>
+    ${gc.on||gc.url?`<div class="acctbox" style="margin:8px 0 12px">
+      <div class="hintline">ซิงก์ล่าสุด: <b>${esc(last)}</b> · เชื่อมอยู่ ${n} รายการ</div>
+      ${gc.err?`<div class="hintline" style="color:var(--rose);margin-top:4px">⚠️ ${esc(gc.err)}</div>`:""}
+      ${gc.held&&gc.held.length?`<div class="hintline" style="color:var(--rose);margin-top:6px">พบ ${gc.held.length} รายการหายจากปฏิทินพร้อมกัน เลยยังไม่ลบในแอป — ถ้าตั้งใจลบจริงกด "ลบในแอปด้วย"</div>
+        <div class="row2" style="margin-top:6px"><button class="cancel" id="gcRestore">สร้างกลับในปฏิทิน</button><button class="save" id="gcDropHeld" style="background:var(--rose)">ลบในแอปด้วย</button></div>`:""}
+    </div>`:""}
+    <label class="fl">Web app URL ของ Apps Script</label>
+    <input id="gcUrl" value="${esc(gc.url)}" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" inputmode="url">
+    <label class="fl">รหัสลับ (SECRET ที่ตั้งในสคริปต์)</label>
+    <input id="gcKey" value="${esc(gc.key)}" placeholder="รหัสเดียวกับในสคริปต์" autocomplete="off">
+    <div class="row2" style="margin-bottom:10px"><button class="save" id="gcNow">💾 บันทึก &amp; sync ตอนนี้</button></div>
+    <details style="margin:4px 0 10px"><summary class="fl" style="cursor:pointer">วิธีตั้งค่าครั้งแรก (~3 นาที)</summary>
+      <ol class="hintline" style="padding-left:18px;line-height:1.6;margin:6px 0">
+        <li>กด <b>📋 คัดลอกโค้ด Apps Script</b> ด้านล่าง</li>
+        <li>เปิด <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">script.google.com</a> → New project → ลบโค้ดเดิม วางโค้ดที่คัดลอก</li>
+        <li>แก้บรรทัด <code>SECRET</code> เป็นรหัสลับของคุณเอง → Save</li>
+        <li>เลือกฟังก์ชัน <code>setup</code> → <b>Run</b> → อนุญาตสิทธิ์ (Advanced → Go to … → Allow)</li>
+        <li><b>Deploy → New deployment</b> → ชนิด <b>Web app</b> · Execute as <b>Me</b> · Who has access <b>Anyone</b> → Deploy</li>
+        <li>คัดลอก Web app URL (ลงท้าย <code>/exec</code>) มาวางด้านบน + ใส่รหัสลับ → เปิดสวิตช์</li>
+      </ol>
+      <div class="hintline">สคริปต์รันในบัญชี Google ของคุณเอง ข้อมูลไม่ผ่านที่อื่น · อีเวนต์ที่เคยกด 📅 เพิ่มเองแบบเดิมจะไม่ถูกเชื่อม (ลบตัวเก่าทิ้งได้)</div>
+    </details>
+    <button class="photobtn" id="gcCopy">📋 คัดลอกโค้ด Apps Script</button>
+    <div class="row2" style="margin-top:6px"><button class="cancel" id="mCancel">ปิด</button></div>`);
+  const read=()=>{gc.url=$("#gcUrl").value.trim();gc.key=$("#gcKey").value.trim()};
+  $("#mCancel").onclick=()=>{read();saveGc();closeSheet()};
+  $("#gcSw").onchange=e=>{read();
+    if(e.target.checked&&!(gc.url&&gc.key)){e.target.checked=false;toast("ใส่ URL และรหัสลับก่อน");return}
+    gc.on=e.target.checked;saveGc();renderTasks();renderExams();if(gc.on)gcSync(true).then(()=>openGcal())};
+  $("#gcNow").onclick=async()=>{read();if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(gc.url)){toast("URL ต้องเป็นของ script.google.com");return}
+    if(!gc.key){toast("ใส่รหัสลับก่อน");return}
+    gc.on=true;saveGc();renderTasks();renderExams();toast("กำลัง sync…");await gcSync(true);openGcal()};
+  $("#gcCopy").onclick=()=>{const ok=()=>toast("คัดลอกโค้ดแล้ว — ไปวางใน script.google.com ✓");
+    if(!gcScript){toast("กำลังโหลดโค้ด… กดอีกครั้ง");return}
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(gcScript).then(ok,()=>fallbackCopy(gcScript,ok));
+    else fallbackCopy(gcScript,ok)};
+  const rs=$("#gcRestore");if(rs)rs.onclick=async()=>{gc.held.forEach(eid=>{delete gc.links[eid]});gc.held=[];saveGc();await gcSync(true);openGcal()};
+  const dh=$("#gcDropHeld");if(dh)dh.onclick=()=>{const k=gc.held.length;
+    gc.held.forEach(eid=>{const L=gc.links[eid];if(L)gcRemoveLocal(L);delete gc.links[eid]});gc.held=[];
+    saveGc();saveTasks();saveExams();renderTasks();renderExams();toast(`ลบในแอป ${k} รายการ ✓`);openGcal()}}
 
 /* ===== in-app reminders (foreground only) ===== */
 const remindered=new Set();

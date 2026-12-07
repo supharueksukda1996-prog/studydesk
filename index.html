@@ -158,7 +158,11 @@ a{color:inherit}
 .mini-ic{display:inline-flex;align-items:center;gap:3px}
 .task .cal{flex:none;text-decoration:none;color:var(--accent);font-size:1.02rem;padding:2px 3px;margin-top:1px}
 .task span.cal{font-size:.78rem;opacity:.45}
-.gcban{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));z-index:40;background:var(--ink);color:var(--surface);border:none;border-radius:20px;padding:9px 16px;font-weight:600;font-size:.82rem;box-shadow:0 4px 16px rgba(20,28,45,.25);white-space:nowrap}
+.gcban{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));z-index:40;display:flex;align-items:center;background:var(--ink);border-radius:20px;box-shadow:0 4px 16px rgba(20,28,45,.25);white-space:nowrap}
+.gcban button{background:none;border:none;color:var(--surface);font-weight:600;font-size:.8rem;padding:8px 6px 8px 14px}
+.gcban .x{opacity:.6;padding:8px 12px 8px 6px}
+.themebtn.gcwarn{position:relative}
+.themebtn.gcwarn::after{content:"";position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:var(--gold);border:2px solid var(--surface)}
 .thumb{width:40px;height:40px;border-radius:8px;object-fit:cover;flex:none;border:1px solid var(--line)}
 .empty{text-align:center;color:var(--ink-3);font-size:.9rem;padding:30px 20px}
 .empty .big{font-size:1.7rem;margin-bottom:6px}
@@ -1091,7 +1095,7 @@ body.lb-editing .nav{display:none}
 "use strict";
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const DAY=864e5;
-const APP_VER="v24";
+const APP_VER="v25";
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
   set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(window.__sdOnChange){try{window.__sdOnChange()}catch(e){}}
     if(window.__sdGcHook){try{window.__sdGcHook(k)}catch(e){}}}};
@@ -4060,15 +4064,21 @@ async function gcAccept(p){let acct="";
       ()=>{gc.links={};gc.held=[];go()},"เริ่มใหม่");
   else go()}
 /* ต่ออายุเองตอนเปิดแอป: เด้งไป Google แบบไม่ถาม (prompt=none) แล้วกลับมาทันที */
-function gcAutoRenew(){if(gc.noAuto||!navigator.onLine||!gcClientId())return false;
+function gcAutoRenew(){if(!gc.autoRenew||!navigator.onLine||!gcClientId())return false;
   const now=Date.now(),last=+(localStorage.getItem("gcal_try")||0),sf=+(localStorage.getItem("gcal_sf")||0);
   if(now-last<10*60000||now-sf<6*3600000)return false;
   if($("#modal").classList.contains("on"))return false;
   gcAuth(true,"renew");return true}
+/* สิทธิ์หมดอายุ = แค่แจ้งสถานะ ไม่บังคับล็อกอิน: จุดเหลืองที่ปุ่ม 👤 + แถบเล็กด้านบน (ปิด ✕ ได้) · งานที่แก้ระหว่างนี้รอส่งให้ตอนยืนยัน */
 function gcBanner(){let b=$("#gcBan");const need=gc.on&&gcMode()==="oauth"&&!gcTok()&&!!gcClientId();
-  if(!need){if(b)b.remove();return}
-  if(!b){b=document.createElement("button");b.id="gcBan";b.className="gcban";b.textContent="📅 แตะเพื่อ sync Google Calendar";
-    b.onclick=()=>{const sf=+(localStorage.getItem("gcal_sf")||0);gcAuth(Date.now()-sf>6*3600000,"renew")};document.body.appendChild(b)}}
+  const acc=$("#account");if(acc){acc.classList.toggle("gcwarn",need);acc.title=need?"Google Calendar รอยืนยันเพื่อ sync":""}
+  let hidden=false;try{hidden=sessionStorage.getItem("gcal_banhide")==="1"}catch(e){}
+  if(!need||hidden){if(b)b.remove();return}
+  if(!b){b=document.createElement("div");b.id="gcBan";b.className="gcban";
+    b.innerHTML=`<button class="go">📅 ปฏิทินยังไม่ sync · แตะเพื่อยืนยัน</button><button class="x" aria-label="ซ่อน">✕</button>`;
+    b.querySelector(".go").onclick=()=>{const sf=+(localStorage.getItem("gcal_sf")||0);gcAuth(Date.now()-sf>6*3600000,"renew")};
+    b.querySelector(".x").onclick=()=>{try{sessionStorage.setItem("gcal_banhide","1")}catch(e){}b.remove()};
+    document.body.appendChild(b)}}
 function gcRemoveLocal(L){if(L.k==="t"){delPhoto(L.id);tasks=tasks.filter(x=>x.id!==L.id)}
   else if(L.k==="e")exams=exams.filter(x=>x.id!==L.id)}
 /* ปฏิทิน → แอป */
@@ -4130,7 +4140,7 @@ function openGcal(){
       <div class="acctline"><span>${oauthOn?`เชื่อมกับ: <b>${esc(gc.acct||"บัญชี Google")}</b>`:"เชื่อมผ่าน: <b>Apps Script ของคุณ</b>"}</span></div>
       <div class="hintline">ซิงก์ล่าสุด: <b>${esc(last)}</b> · เชื่อมอยู่ ${n} รายการ</div>
       ${oauthOn?(tok?`<div class="synced">● เชื่อมอยู่ในเครื่องนี้</div>`
-        :`<div class="hintline" style="color:var(--gold);margin-top:4px">เครื่องนี้ต้องยืนยันกับ Google อีกครั้งก่อน sync</div>
+        :`<div class="hintline" style="color:var(--gold);margin-top:4px">สิทธิ์จาก Google หมดอายุ (อยู่ได้ทีละ 1 ชม.) — แตะยืนยันเมื่อสะดวก งานที่แก้ระหว่างนี้ไม่หาย จะถูกส่งให้ตอนยืนยัน</div>
           <div class="row2" style="margin-top:6px"><button class="save" id="gcReauth">ยืนยันกับ Google</button></div>`):""}
       ${gc.err?`<div class="hintline" style="color:var(--rose);margin-top:4px">⚠️ ${esc(gc.err)}</div>`:""}
       ${gc.held&&gc.held.length?`<div class="hintline" style="color:var(--rose);margin-top:6px">พบ ${gc.held.length} รายการหายจากปฏิทินพร้อมกัน เลยยังไม่ลบในแอป — ถ้าตั้งใจลบจริงกด "ลบในแอปด้วย"</div>
@@ -4140,8 +4150,8 @@ function openGcal(){
   openSheet(`<h3>Google Calendar · sync 2 ทาง</h3>
     <div class="hintline" style="margin-bottom:10px">งานที่มีวันที่ + วันสอบ ไปอยู่ในปฏิทินของคุณเอง · <b>ลบในแอป = ลบในปฏิทิน · ลบในปฏิทิน = ลบในแอป</b> · แก้ชื่อ/วัน/เวลา/สถานที่ในปฏิทินก็กลับมาที่แอป</div>
     ${status}
-    ${oauthOn?`<div class="togrow"><span>ต่ออายุอัตโนมัติตอนเปิดแอป<small>สิทธิ์จาก Google อยู่ได้ 1 ชม. · เปิดไว้ แอปจะเด้งไป Google แป๊บเดียวแล้วกลับมาเอง</small></span>
-        <label class="switch"><input type="checkbox" id="gcAuto" ${gc.noAuto?"":"checked"}><i></i></label></div>`
+    ${oauthOn?`<div class="togrow"><span>ต่ออายุอัตโนมัติตอนเปิดแอป<small>สิทธิ์จาก Google อยู่ได้ 1 ชม. · ปิดไว้ = แค่ขึ้นแจ้งเตือนให้แตะยืนยันเมื่อสะดวก · เปิด = แอปเด้งไป Google แป๊บเดียวแล้วกลับมาเอง</small></span>
+        <label class="switch"><input type="checkbox" id="gcAuto" ${gc.autoRenew?"checked":""}><i></i></label></div>`
     :scriptOn?"":cid?`<div class="row2" style="margin-bottom:8px"><button class="save" id="gcConnect">🔗 เชื่อม Google Calendar ของฉัน</button></div>
         <div class="hintline" style="margin-bottom:10px">เลือกบัญชี Google ของคุณ → อนุญาตให้ StudyDesk จัดการอีเวนต์ในปฏิทิน · แต่ละคนเชื่อมปฏิทินของตัวเอง ไม่เห็นของกัน${/iphone|ipad|ipod/i.test(navigator.userAgent)?" · ถ้าเห็นหน้า \"Google hasn't verified this app\" กด Advanced → Go to … ได้เลย":""}</div>`
       :`<div class="hintline" style="margin-bottom:10px">ผู้ดูแลแอปยังไม่ได้ใส่ Google Client ID (README หัวข้อ Google Calendar) — ระหว่างนี้ใช้วิธีสำรองด้านล่างได้</div>`}
@@ -4173,7 +4183,7 @@ function openGcal(){
     const t=gcTok();if(t&&mode==="oauth")fetch("https://oauth2.googleapis.com/revoke?token="+encodeURIComponent(t.t),{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"}}).catch(()=>{});
     try{localStorage.removeItem("gcal_tok")}catch(e){}
     gc.on=false;saveGc();gcBanner();renderTasks();renderExams();toast("ยกเลิกการเชื่อมแล้ว")},"ยกเลิกการเชื่อม")});
-  const au=$("#gcAuto");if(au)au.onchange=e=>{gc.noAuto=!e.target.checked;saveGc()};
+  const au=$("#gcAuto");if(au)au.onchange=e=>{gc.autoRenew=e.target.checked;saveGc()};
   on("gcScriptSave",async()=>{gc.url=$("#gcUrl").value.trim();gc.key=$("#gcKey").value.trim();
     if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(gc.url)){toast("URL ต้องเป็นของ script.google.com");return}
     if(!gc.key){toast("ใส่รหัสลับก่อน");return}

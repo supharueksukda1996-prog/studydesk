@@ -501,6 +501,25 @@ a{color:inherit}
   background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)}
 .huebar::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;border:2.5px solid var(--ink)}
 .huebar::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:2.5px solid var(--ink)}
+/* แผนที่เส้นทางยศ */
+.rkbar{display:flex;align-items:center;gap:0;margin:12px 2px 4px;padding-right:7px}
+.rkbar i{flex:1;height:4px;background:var(--line-2);border-radius:2px;position:relative}
+.rkbar i.on{background:var(--c)}
+.rkbar i:after{content:"";position:absolute;right:-4px;top:50%;transform:translateY(-50%);
+  width:9px;height:9px;border-radius:50%;background:var(--line-2);border:2px solid var(--surface)}
+.rkbar i.on:after{background:var(--c)}
+.rkbar i.cur:after{width:16px;height:16px;right:-7px;background:var(--surface);border:3.5px solid var(--c)}
+.rkmap{max-height:58vh;overflow:auto;border-radius:20px;background:var(--surface-2);
+  margin:6px 0 10px;-webkit-overflow-scrolling:touch}
+.rkmapsvg{display:block;width:100%;height:auto}
+.rkmapsvg .rstop{cursor:pointer}
+.rkmapsvg .rsn{font:700 15px "Public Sans",system-ui,sans-serif;fill:var(--ink)}
+.rkmapsvg .rsx{font:600 12.5px "Public Sans",system-ui,sans-serif;fill:var(--ink-3)}
+.rkmapsvg .rtag{font:700 12.5px "Public Sans",system-ui,sans-serif;fill:var(--surface);letter-spacing:.4px}
+.rkfacts{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}
+.rkfacts div{background:var(--surface-2);border-radius:13px;padding:12px 8px;text-align:center}
+.rkfacts b{display:block;font-size:1.12rem;font-weight:800;color:var(--ink)}
+.rkfacts span{font-size:.74rem;color:var(--ink-3)}
 /* คลังท่าแบบเรียบ — แตะทั้งแถวเพื่อเปิดรายละเอียด */
 .exlist{display:flex;flex-direction:column;gap:7px;margin-top:4px}
 .exmin{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:12px 13px;border-radius:var(--radius-sm);
@@ -1089,7 +1108,7 @@ body.lb-editing .nav{display:none}
 "use strict";
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const DAY=864e5;
-const APP_VER="v22";
+const APP_VER="v23";
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
   set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(window.__sdOnChange){try{window.__sdOnChange()}catch(e){}}}};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -3195,25 +3214,154 @@ function renderLevel(){const box=$("#wLevel");if(!box)return;
       <span class="obar"><i style="width:${Math.round(L.inLv/L.need*100)}%"></i></span>
       <span class="os">${esc(n1(L.inLv))}/${esc(n1(L.need))} XP</span></div>
     <div class="lvlnext">เลเวลรวมทั้งแอป · ตอนนี้นับจากการออกกำลังกายก่อน (XP สะสม ${esc(n1(xp))})</div>
-    <button class="lvlbtn" id="lvlAll">🏅 ดูยศทั้ง 10 ขั้น</button></div>`;
+    <div class="rkbar" aria-hidden="true">${RANKS.map((x,i)=>
+      `<i class="${i<=t?"on":""}${i===t?" cur":""}" style="--c:${x.c}"></i>`).join("")}</div>
+    <button class="lvlbtn" id="lvlAll">🗺 ดูแผนที่เส้นทาง 10 ขั้น</button></div>`;
   $("#lvlAll").onclick=rankSheet}
-function rankSheet(){const xp=xpTotal(),cur=gymTierOf(xp);
-  openSheet(`<h3>เส้นทางนักกล้าม 10 ขั้น</h3>
-    <div class="hintline">XP สะสมตอนนี้ <b>${esc(n1(xp))}</b> · ได้ XP จากการบันทึกการฝึก ทำลายสถิติ และปิดโปรแกรมครบ</div>
-    <div class="rkgrid">${RANKS.map((r,i)=>`<div class="rkitem ${i===cur?"on":i<cur?"":"off"}">
-      ${rankBadge(i,44)}<span class="ri"><b>${esc(r.n)}</b><span>${i<=cur?(i===cur?"ขั้นปัจจุบัน":"ผ่านแล้ว ✓"):esc(n1(r.xp))+" XP"}</span></span></div>`).join("")}</div>
-    <div class="hintline" style="margin-top:14px">กติกา XP: ไปฝึก 1 วัน +20 · เซ็ตละ +2 (สูงสุด 40/วัน) · ทำลายสถิติ +25 · ปิดครบทั้งโปรแกรมในวันเดียว +30</div>
+/* ---- แผนที่เส้นทางยศ: หมุด 10 ขั้นบนเส้นทางคดเคี้ยว + ตำแหน่งปัจจุบัน ---- */
+function rankStops(){const n=RANKS.length,W=360,PB=96,PT=128,DY=122;
+  const H=PB+PT+DY*(n-1),pts=[];
+  for(let i=0;i<n;i++)pts.push({x:180+112*Math.sin(i*2*Math.PI/4.5),y:H-PB-i*DY,i:i});
+  return{W:W,H:H,pts:pts}}
+/* Catmull-Rom → จุดย่อย ๆ เพื่อให้ระบายสีเส้นทางได้ถึงตำแหน่งปัจจุบันพอดี */
+function trailSamples(pts,per){const out=[],P=i=>pts[Math.max(0,Math.min(pts.length-1,i))];
+  for(let i=0;i<pts.length-1;i++){const p0=P(i-1),p1=P(i),p2=P(i+1),p3=P(i+2);
+    for(let s=0;s<per;s++){const t=s/per,t2=t*t,t3=t2*t;
+      out.push({
+        x:.5*(2*p1.x+(-p0.x+p2.x)*t+(2*p0.x-5*p1.x+4*p2.x-p3.x)*t2+(-p0.x+3*p1.x-3*p2.x+p3.x)*t3),
+        y:.5*(2*p1.y+(-p0.y+p2.y)*t+(2*p0.y-5*p1.y+4*p2.y-p3.y)*t2+(-p0.y+3*p1.y-3*p2.y+p3.y)*t3)})}}
+  out.push(pts[pts.length-1]);return out}
+const trailPath=a=>a.map((p,i)=>(i?"L":"M")+p.x.toFixed(1)+" "+p.y.toFixed(1)).join(" ");
+function rankProgress(xp){const cur=gymTierOf(xp),nx=RANKS[cur+1];
+  return{cur:cur,nx:nx,frac:nx?Math.max(0,Math.min(1,(xp-RANKS[cur].xp)/(nx.xp-RANKS[cur].xp))):1}}
+function rankMapSVG(xp){
+  const M=rankStops(),W=M.W,H=M.H,PER=20,S=trailSamples(M.pts,PER);
+  const pr=rankProgress(xp),cur=pr.cur;
+  let idx=Math.max(1,Math.min(S.length-1,Math.round((cur+pr.frac)*PER)));
+  /* อย่าให้หมุด "คุณอยู่นี่" ไปทับวงหมุดขั้น */
+  const near=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+  const hiTop=Math.min(S.length-1,(cur+1)*PER-6);
+  while(idx<hiTop&&near(S[idx],M.pts[cur])<46)idx++;
+  while(idx>1&&cur+1<M.pts.length&&near(S[idx],M.pts[cur+1])<46)idx--;
+  const me=S[idx],done=S.slice(0,idx+1);
+  const emb=(r,x,y,s,o)=>`<g transform="translate(${(x-32*s).toFixed(1)} ${(y-32*s).toFixed(1)}) scale(${s})"${
+    o?` opacity="${o}"`:""}>${(EMBLEM[r.em]||EMBLEM.sprout)(r.c)}</g>`;
+  /* ฉากหลัง: ยอดเขาปลายทาง เนินเขา เมฆ และดาว */
+  const sky=`<defs>
+      <linearGradient id="rmSky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="${RANKS[9].c}" stop-opacity=".20"/>
+        <stop offset=".45" stop-color="${RANKS[5].c}" stop-opacity=".10"/>
+        <stop offset="1" stop-color="${RANKS[2].c}" stop-opacity=".16"/></linearGradient>
+      <linearGradient id="rmTrail" x1="0" y1="1" x2="0" y2="0">
+        <stop offset="0" stop-color="${RANKS[0].c}"/><stop offset=".55" stop-color="${RANKS[Math.max(1,cur)].c}"/>
+        <stop offset="1" stop-color="${RANKS[cur].c}"/></linearGradient></defs>
+    <rect width="${W}" height="${H}" rx="26" fill="var(--surface-2)"/>
+    <rect width="${W}" height="${H}" rx="26" fill="url(#rmSky)"/>
+    <circle cx="300" cy="72" r="26" fill="${RANKS[9].c}" opacity=".22"/>
+    <circle cx="300" cy="72" r="16" fill="${RANKS[9].c}" opacity=".3"/>
+    <path d="M0 196 L96 72 L150 134 L196 96 L262 176 L330 120 L${W} 178 L${W} 230 L0 230Z"
+      fill="${RANKS[8].c}" opacity=".13"/>
+    <path d="M0 232 L74 160 L132 208 L198 152 L268 214 L${W} 168 L${W} 262 L0 262Z"
+      fill="${RANKS[7].c}" opacity=".12"/>
+    ${[[52,112],[118,62],[246,128],[320,196],[80,174],[200,54]].map(p=>
+      `<circle cx="${p[0]}" cy="${p[1]}" r="2.2" fill="var(--ink-3)" opacity=".45"/>`).join("")}
+    ${[[70,268,30],[286,318,24],[150,372,20]].map(c=>
+      `<g opacity=".16" fill="var(--ink-3)"><ellipse cx="${c[0]}" cy="${c[1]}" rx="${c[2]}" ry="${c[2]*.42}"/>
+       <ellipse cx="${c[0]+c[2]*.6}" cy="${c[1]-c[2]*.18}" rx="${c[2]*.6}" ry="${c[2]*.34}"/></g>`).join("")}
+    <path d="M0 ${H-58} Q 90 ${H-104} 180 ${H-64} T ${W} ${H-88} L ${W} ${H} L 0 ${H} Z"
+      fill="${RANKS[4].c}" opacity=".16"/>
+    <path d="M0 ${H-22} Q 120 ${H-62} 230 ${H-30} T ${W} ${H-44} L ${W} ${H} L 0 ${H} Z"
+      fill="${RANKS[4].c}" opacity=".2"/>`;
+  /* เส้นทาง: ส่วนที่ยังไม่ถึงเป็นเส้นประ ส่วนที่เดินมาแล้วเป็นเส้นทึบไล่สี */
+  const road=`<path d="${trailPath(S)}" fill="none" stroke="var(--line-2)" stroke-width="13"
+      stroke-linecap="round" stroke-linejoin="round" opacity=".55"/>
+    <path d="${trailPath(S)}" fill="none" stroke="var(--surface)" stroke-width="6"
+      stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 15" opacity=".9"/>
+    <path d="${trailPath(done)}" fill="none" stroke="url(#rmTrail)" stroke-width="13"
+      stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="${trailPath(done)}" fill="none" stroke="#fff" stroke-width="5"
+      stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 15" opacity=".55"/>`;
+  /* หมุดแต่ละขั้น */
+  const stops=M.pts.map((p,i)=>{const r=RANKS[i],on=i<=cur,isc=i===cur,rad=isc?32:26;
+    const right=p.x<180,lx=right?p.x+rad+16:p.x-rad-16,anc=right?"start":"end";
+    const sub=on?(isc?"ขั้นปัจจุบัน":"ผ่านแล้ว ✓"):n1(r.xp)+" XP";
+    return `<g class="rstop" data-i="${i}" role="button" tabindex="0" aria-label="${esc(r.n)}">
+      <rect x="8" y="${p.y-38}" width="${W-16}" height="76" rx="18" fill="transparent"/>
+      <circle cx="${p.x.toFixed(1)}" cy="${p.y}" r="${rad+11}" fill="${on?r.c:"var(--ink-3)"}" opacity="${on?.17:.07}"/>
+      <circle cx="${p.x.toFixed(1)}" cy="${p.y}" r="${rad}" fill="${on?r.c:"var(--ink-3)"}"${on?"":' opacity=".34"'}/>
+      <circle cx="${p.x.toFixed(1)}" cy="${p.y}" r="${rad}" fill="none"
+        stroke="${isc?"#fff":"rgba(255,255,255,.55)"}" stroke-width="${isc?3.4:2}"/>
+      <circle cx="${p.x.toFixed(1)}" cy="${p.y}" r="${rad-5}" fill="none" stroke="rgba(255,255,255,.4)"
+        stroke-width="1" stroke-dasharray="2 3.4"/>
+      ${emb(r,p.x,p.y,(rad*2-10)/64,on?1:.8)}
+      ${on?"":`<circle cx="${(p.x+rad-4).toFixed(1)}" cy="${p.y-rad+4}" r="9" fill="var(--surface)"/>
+        <path d="M${(p.x+rad-7.4).toFixed(1)} ${p.y-rad+4.6}v-3.2a3.4 3.4 0 0 1 6.8 0v3.2"
+          fill="none" stroke="var(--ink-3)" stroke-width="1.7"/>
+        <rect x="${(p.x+rad-8).toFixed(1)}" y="${p.y-rad+4.2}" width="8" height="6.4" rx="1.6" fill="var(--ink-3)"/>`}
+      <text x="${lx.toFixed(1)}" y="${p.y-3}" text-anchor="${anc}" class="rsn">${esc(r.n)}</text>
+      <text x="${lx.toFixed(1)}" y="${p.y+17}" text-anchor="${anc}" class="rsx">${esc(sub)}</text>
+    </g>`}).join("");
+  /* ป้ายเริ่มต้น ยอดเขา และหมุดตำแหน่งตอนนี้ */
+  const first=M.pts[0],last=M.pts[9];
+  const deco=`<g opacity=".9">
+      <rect x="${(first.x-34).toFixed(1)}" y="${first.y+46}" width="68" height="26" rx="13" fill="var(--ink)"/>
+      <text x="${first.x.toFixed(1)}" y="${first.y+64}" text-anchor="middle" class="rtag">START</text></g>
+    <g><path d="M${(last.x-7).toFixed(1)} ${last.y-46}v-30" stroke="var(--ink-2)" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M${(last.x-7).toFixed(1)} ${last.y-76}l26 8-26 9z" fill="${RANKS[9].c}"/></g>`;
+  const flag=`<g class="rme"><circle cx="${me.x.toFixed(1)}" cy="${me.y.toFixed(1)}" r="15"
+      fill="${RANKS[cur].c}" opacity=".25"><animate attributeName="r" values="13;21;13" dur="2.4s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values=".3;0;.3" dur="2.4s" repeatCount="indefinite"/></circle>
+    <circle cx="${me.x.toFixed(1)}" cy="${me.y.toFixed(1)}" r="10" fill="#fff" stroke="${RANKS[cur].c}" stroke-width="4"/>
+    <g transform="translate(${(me.x+(me.x>180?-104:14)).toFixed(1)} ${(me.y-38).toFixed(1)})">
+      <rect width="92" height="28" rx="14" fill="var(--ink)"/>
+      <text x="46" y="19" text-anchor="middle" class="rtag">คุณอยู่นี่</text>
+      <path d="M46 28l6 9-13-4z" fill="var(--ink)"/></g></g>`;
+  return `<svg class="rkmapsvg" viewBox="0 0 ${W} ${H}" width="100%" role="img"
+    aria-label="แผนที่เส้นทางยศ ${esc(RANKS[cur].n)}">${sky}${road}${stops}${deco}${flag}</svg>`}
+
+function rankSheet(){const xp=xpTotal(),pr=rankProgress(xp),r=RANKS[pr.cur],nx=pr.nx;
+  openSheet(`<h3>แผนที่เส้นทางนักกล้าม</h3>
+    <div class="hintline">XP สะสม <b>${esc(n1(xp))}</b> · ตอนนี้อยู่ขั้นที่ <b>${pr.cur+1}/10</b> — ${esc(r.n)}
+      ${nx?` · อีก <b>${esc(n1(nx.xp-xp))} XP</b> ถึง ${esc(nx.n)}`:" · ถึงยอดแล้ว 🌍"}</div>
+    <div class="rkmap" id="rkMap">${rankMapSVG(xp)}</div>
+    <div class="hintline">แตะหมุดไหนก็ได้เพื่อดูรายละเอียดขั้นนั้น · เส้นทึบคือทางที่เดินมาแล้ว</div>
+    <div class="hintline">กติกา XP: ไปฝึก 1 วัน +20 · เซ็ตละ +2 (สูงสุด 40/วัน) · ทำลายสถิติ +25 · ปิดครบทั้งโปรแกรมในวันเดียว +30</div>
     <div class="row2"><button class="cancel" id="mCancel">ปิด</button></div>`,"big");
-  $("#mCancel").onclick=closeSheet}
+  $("#mCancel").onclick=closeSheet;
+  const box=$("#rkMap");
+  if(box){box.onclick=e=>{const g=e.target.closest(".rstop");if(g)rankStopSheet(+g.dataset.i)};
+    /* เปิดมาแล้วเลื่อนไปตรงตำแหน่งปัจจุบันให้เลย */
+    requestAnimationFrame(()=>{const sv=box.querySelector("svg");if(!sv)return;
+      const vb=sv.viewBox.baseVal,sc=box.scrollHeight/vb.height,M=rankStops();
+      const y=M.pts[pr.cur].y-(pr.frac*122);
+      box.scrollTop=Math.max(0,y*sc-box.clientHeight*.55)})}}
+function rankStopSheet(i){const xp=xpTotal(),cur=gymTierOf(xp),r=RANKS[i],on=i<=cur;
+  const left=r.xp-xp;
+  openSheet(`<div class="rankup" style="padding-top:4px">${rankBadge(i,108)}
+      <h4>${esc(r.n)}</h4>
+      <p>ขั้นที่ ${i+1}/10 · ${on?(i===cur?"ขั้นปัจจุบันของคุณ":"ผ่านมาแล้ว ✓"):"ยังไม่ถึง"}</p>
+      <p style="margin-top:6px;color:var(--ink-3)">“${esc(r.q)}”</p></div>
+    <div class="rkfacts">
+      <div><b>${esc(n1(r.xp))}</b><span>XP ที่ต้องมี</span></div>
+      <div><b>${on?"✓":esc(n1(Math.max(0,left)))}</b><span>${on?"ปลดล็อกแล้ว":"XP ที่ยังขาด"}</span></div>
+      <div><b>${esc(n1(xp))}</b><span>XP ตอนนี้</span></div></div>
+    ${on?"":`<div class="hintline" style="margin-top:12px">ไปฝึกอีกประมาณ <b>${
+      esc(Math.max(1,Math.ceil(left/55)))}</b> วัน (วันละ ~55 XP) ก็ถึงขั้นนี้</div>`}
+    <div class="row2"><button class="cancel" id="mBack">← กลับไปที่แผนที่</button>
+      <button class="save" id="mCancel">ปิด</button></div>`);
+  $("#mCancel").onclick=closeSheet;
+  $("#mBack").onclick=()=>{closeSheet();setTimeout(rankSheet,120)}}
 /* เรียกหลังบันทึกเสร็จ — ถ้าข้ามขั้นก็ฉลองให้ */
 function maybeRankUp(before){const t=gymTierOf(xpTotal());
   if(t<=before)return false;const r=RANKS[t];
   setTimeout(()=>{try{$("#toast").classList.remove("on")}catch(e){}
     openSheet(`<div class="rankup">${rankBadge(t,120)}
-      <h4>${esc(r.n)}</h4><p>เลื่อนขั้นเป็นขั้นที่ ${t+1}/10 แล้ว!</p>
+      <h4>${esc(r.n)}</h4><p>ปลดหมุดที่ ${t+1}/10 บนแผนที่เส้นทางแล้ว!</p>
       <p style="margin-top:6px;color:var(--ink-3)">“${esc(r.q)}”</p></div>
-    <div class="row2" style="margin-top:18px"><button class="save" id="mCancel">เยี่ยม!</button></div>`);
+    <div class="row2" style="margin-top:18px"><button class="cancel" id="mMap">🗺 ดูแผนที่</button>
+      <button class="save" id="mCancel">เยี่ยม!</button></div>`);
     $("#mCancel").onclick=closeSheet;
+    $("#mMap").onclick=()=>{closeSheet();setTimeout(rankSheet,140)};
     try{navigator.vibrate&&navigator.vibrate([90,60,90,60,160])}catch(e){}
     if(soundOn)beep()},420);
   return true}

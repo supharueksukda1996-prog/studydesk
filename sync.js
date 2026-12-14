@@ -45,6 +45,7 @@ if (window.sdConfigured()) {
     const rm = [];
     for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.indexOf("sd_") === 0) rm.push(k); }
     rm.forEach((k) => localStorage.removeItem(k));
+    try { localStorage.removeItem("gcal_tok"); } catch (e) {} // Google Calendar access is per person
     try { indexedDB.deleteDatabase("studydesk"); } catch (e) {} // slip/task images are per-user + local
   };
   // Logout clears this device so the next Gmail signs in to a clean slate
